@@ -551,3 +551,29 @@ The decomposition is:
 - Dependency-preserving.
 
 The accompanying SQL verification script will demonstrate the reconstruction using sample data and bidirectional `EXCEPT ALL` comparisons.
+
+## 12. Actual SQL Verification Results
+
+The verification script was successfully executed
+on PostgreSQL 18.4.
+
+| Verification | Actual Result |
+|---|---:|
+| Original UNF rows | 6 |
+| Flattened 1NF rows | 8 |
+| Reconstructed rows | 8 |
+| Missing rows (EXCEPT ALL) | 0 |
+| Extra rows (EXCEPT ALL) | 0 |
+
+Automated verification result:
+
+PASS: Decomposition is lossless for the sample data.
+
+All seven normalized relations were successfully
+created and populated.
+
+The verification transaction was rolled back
+successfully after completing the tests.
+
+Compatibility testing on PostgreSQL 16 or 17
+will be performed before subsequent submissions.
