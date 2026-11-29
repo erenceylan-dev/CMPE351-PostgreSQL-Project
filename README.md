@@ -93,11 +93,11 @@ PostgreSQL 17.12 is the target version for this project.
 
 Create a local database:
 
-    createdb -U postgres ladin_tickets
+    createdb -U postgres -p 5433 ladin_tickets
 
 Run the verification script from the repository root:
 
-    psql -U postgres -d ladin_tickets -v ON_ERROR_STOP=1 -f sql/B2_Verification.sql
+    psql -U postgres -p 5433 -d ladin_tickets -v ON_ERROR_STOP=1 -f sql/B2_Verification.sql
 
 Both EXCEPT ALL queries should return zero rows.
 
