@@ -575,5 +575,8 @@ created and populated.
 The verification transaction was rolled back
 successfully after completing the tests.
 
-Compatibility testing on PostgreSQL 16 or 17
-will be performed before subsequent submissions.
+The verification script was successfully tested on
+PostgreSQL 18.4 and PostgreSQL 17.12.
+
+All verification tests passed on both versions.
+PostgreSQL 17.12 is the target database version.

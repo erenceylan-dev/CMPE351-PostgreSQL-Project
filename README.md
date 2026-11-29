@@ -85,7 +85,9 @@ using PostgreSQL 18.4.
 | Extra rows | 0 |
 | Lossless join verification | PASS |
 
-PostgreSQL 16 or 17 compatibility testing remains pending.
+The verification script was successfully tested on both
+PostgreSQL 18.4 and PostgreSQL 17.12.
+PostgreSQL 17.12 is the target version for this project.
 
 ## Running the B2 Verification
 
