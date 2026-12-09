@@ -182,6 +182,12 @@ SELECT
         WHEN 'CAT2' THEN 450
         ELSE 250
     END + EXTRACT(MONTH FROM p.start_time) * 10
+    - CASE
+        WHEN EXTRACT(MONTH FROM p.start_time) BETWEEN 5 AND 8
+         AND EXTRACT(DAY FROM p.start_time) IN (1, 5, 9, 13, 17)
+        THEN 100
+        ELSE 0
+      END
 FROM performance p
 JOIN section s ON s.hall_id = p.hall_id
 JOIN ticket_category c ON c.category_id = s.category_id;
@@ -311,6 +317,8 @@ SELECT
     )::INTEGER AS booking_id,
     CASE
         WHEN rn <= 500 THEN 'CHECKED_IN'::booking_status
+        WHEN rn BETWEEN 856 AND 870 THEN 'EXPIRED'::booking_status
+        WHEN rn BETWEEN 916 AND 930 THEN 'CONFIRMED'::booking_status
         WHEN rn <= 870 THEN 'CONFIRMED'::booking_status
         WHEN rn <= 900 THEN 'CANCELLED'::booking_status
         WHEN rn <= 930 THEN 'EXPIRED'::booking_status

@@ -4,9 +4,11 @@
 
 - Project: CMPE 351 - PostgreSQL Database Project
 - Scenario: S4 - Event Ticketing (Ladin Tickets)
-- Date: 8 December 2026
+- Initial implementation: 8 December 2026
+- Last verification: 9 December 2026
 - PostgreSQL Version: 17.12
-- Database: ladin_tickets
+- Original database: ladin_tickets
+- Updated verification database: ladin_tickets_m2_verify
 - Schema: ticket
 
 ## Implemented Files
@@ -71,9 +73,9 @@ All minimum record requirements are satisfied.
 
 | Performance ID | Capacity | Sold Seats | Sold Percentage |
 |---|---:|---:|---:|
-| 23 | 240 | 216 | 90.00% |
-| 13 | 240 | 216 | 90.00% |
-| 31 | 240 | 216 | 90.00% |
+| 20 | 240 | 216 | 90.00% |
+| 10 | 240 | 216 | 90.00% |
+| 28 | 240 | 216 | 90.00% |
 
 Three performances meet the required minimum
 sold-seat percentage of 90%.
@@ -115,6 +117,8 @@ Failed: 0
 - Each hall contains four sections and 240 seats.
 - Each booking contains three ticket lines.
 - Ticket prices depend on category and performance month.
+- Selected performances between May and August receive a seasonal discount of 100 TRY.
+- Booking statuses are distributed to include confirmed December bookings.
 - Booking totals include promotional discounts.
 - Service fee is 10 TRY per ticket.
 - VAT is calculated at 20 percent.
@@ -123,6 +127,28 @@ Failed: 0
 - Customers without bookings are included.
 - Late check-ins and high-demand performances are included.
 - All generated customer information is synthetic.
+
+## Sample Data Improvements - 9 December 2026
+
+The seed script was improved during the implementation
+of SQL queries Q01-Q10.
+
+- Redistributed 15 confirmed and 15 expired bookings.
+- Added seasonal performance price discounts.
+- Generated 45 sold seats for December performances.
+- Preserved all minimum record requirements.
+- Preserved the original development database.
+- Verified the updated seed in a separate database.
+- Passed all 31 sample data verification checks.
+- Successfully executed SQL queries Q01-Q10.
+
+December usher coverage now includes both covered
+sections and staffing shortages.
+
+Price comparisons now include both zero and positive
+differences between premiere and minimum prices.
+
+See docs/M2_SQL_Queries_01_10.md for detailed results.
 
 ## Reproduction
 
@@ -146,9 +172,7 @@ for held bookings.
 The audit_log table remains empty until audit triggers
 are implemented.
 
-Advanced business rule enforcement, SQL queries,
-views, functions, procedures, triggers, concurrency
-and security remain subsequent development tasks.
+SQL queries Q01-Q10 have been implemented and executed successfully. Queries Q11-Q20, views, functions, procedures, triggers, advanced business rule enforcement, concurrency and security remain subsequent development tasks.
 
 Passing the sample data checks does not imply that
 all future invalid database operations are prevented.
