@@ -3,7 +3,7 @@
 -- Scenario S4 - Event Ticketing
 -- Ladin Tickets
 -- Milestone 2 - Required SQL Queries
--- Queries 01-10
+-- Queries 01-20
 -- ============================================
 
 \set ON_ERROR_STOP on
@@ -17,6 +17,7 @@ SET search_path TO ticket, public;
 -- and ticket revenue
 -- ============================================
 
+-- Expected rows on the updated seed: 40
 \echo 'Q01 - Event Sales Summary'
 
 SELECT
@@ -43,6 +44,7 @@ ORDER BY ticket_revenue DESC, e.event_id;
 -- remaining capacity
 -- ============================================
 
+-- Expected rows on the updated seed: 3
 \echo 'Q02 - Almost Sold-Out Performances'
 
 SELECT
@@ -92,6 +94,7 @@ ORDER BY remaining_percentage, p.performance_id;
 -- Approach A: LEFT JOIN and IS NULL
 -- ============================================
 
+-- Expected rows on the updated seed: 20
 \echo 'Q03A - Customers Without Confirmed Bookings - LEFT JOIN'
 
 SELECT
@@ -112,6 +115,7 @@ ORDER BY c.customer_id;
 
 -- Approach B: NOT EXISTS
 
+-- Expected rows on the updated seed: 20
 \echo 'Q03B - Customers Without Confirmed Bookings - NOT EXISTS'
 
 SELECT
@@ -138,6 +142,7 @@ ORDER BY c.customer_id;
 -- to prevent duplicate financial totals.
 -- ============================================
 
+-- Expected rows on the updated seed: 12
 \echo 'Q04 - Monthly Sales Statistics'
 
 WITH months AS (
@@ -201,6 +206,7 @@ ORDER BY m.month_start;
 -- in each city
 -- ============================================
 
+-- Expected rows on the updated seed: 18
 \echo 'Q05 - Top Three Events Per City'
 
 WITH city_event_sales AS (
@@ -248,6 +254,7 @@ ORDER BY city, city_rank;
 -- total sales
 -- ============================================
 
+-- Expected rows on the updated seed: 2
 \echo 'Q06 - Above-Average Box Office Clerks'
 
 WITH clerks AS (
@@ -297,6 +304,7 @@ ORDER BY total_sales DESC, staff_id;
 -- the final 90 days of the sales dataset
 -- ============================================
 
+-- Expected rows on the updated seed: 20
 \echo 'Q07 - Events Without Recent Ticket Sales'
 
 WITH reference_date AS (
@@ -336,6 +344,7 @@ ORDER BY e.event_id;
 -- Service fee: 10 TRY per ticket
 -- ============================================
 
+-- Expected rows on the updated seed: 0
 \echo 'Q08 - Incorrect Booking Totals'
 
 WITH line_totals AS (
@@ -381,6 +390,7 @@ ORDER BY booking_id;
 -- and usher coverage shortages
 -- ============================================
 
+-- Expected rows on the updated seed: 3
 \echo 'Q09 - December Usher Coverage'
 
 WITH sold_sections AS (
@@ -443,6 +453,7 @@ ORDER BY
 -- and category compared with its premiere
 -- ============================================
 
+-- Expected rows on the updated seed: 160
 \echo 'Q10 - Minimum Prices vs Premiere Prices'
 
 WITH ranked_performances AS (
@@ -496,6 +507,477 @@ LEFT JOIN premiere_prices pp
 ORDER BY e.event_id, tc.category_code;
 
 
+
+
+
+-- ============================================
+-- Q11 - Staff, supervisors and venue headcount
+-- List staff members with their supervisors,
+-- assigned venues and total venue staff.
+-- ============================================
+
+-- Expected rows on the updated seed: 30
+\echo 'Q11 - Staff and Supervisors'
+
+WITH venue_headcount AS (
+    SELECT
+        venue_id,
+        COUNT(*) AS staff_count
+    FROM staff
+    WHERE venue_id IS NOT NULL
+    GROUP BY venue_id
+)
+SELECT
+    s.staff_id,
+    s.full_name AS staff_name,
+    s.staff_role,
+    sup.full_name AS supervisor_name,
+    v.name AS venue_name,
+    v.city,
+    COALESCE(vh.staff_count, 0) AS venue_staff_count
+FROM staff s
+LEFT JOIN staff sup
+    ON sup.staff_id = s.supervisor_id
+LEFT JOIN venue v
+    ON v.venue_id = s.venue_id
+LEFT JOIN venue_headcount vh
+    ON vh.venue_id = s.venue_id
+ORDER BY v.city, s.staff_id;
+
+
+-- ============================================
+-- Q12 - Promotional codes with more than
+-- 80 percent of redemption capacity used
+-- ============================================
+
+-- Expected rows on the updated seed: 10
+\echo 'Q12 - High Utilization Promotional Codes'
+
+SELECT
+    pc.promo_code_id,
+    pc.code,
+    pc.discount_percent,
+    pc.max_redemptions,
+    COUNT(pr.booking_id) AS used_redemptions,
+    pc.max_redemptions
+        - COUNT(pr.booking_id) AS remaining_redemptions,
+    ROUND(
+        100.0 * COUNT(pr.booking_id)
+        / NULLIF(pc.max_redemptions, 0),
+        2
+    ) AS utilization_percentage
+FROM promo_code pc
+LEFT JOIN promo_redemption pr
+    ON pr.promo_code_id = pc.promo_code_id
+GROUP BY
+    pc.promo_code_id,
+    pc.code,
+    pc.discount_percent,
+    pc.max_redemptions
+HAVING COUNT(pr.booking_id)
+    > pc.max_redemptions * 0.80
+ORDER BY utilization_percentage DESC, pc.code;
+
+
+-- ============================================
+-- Q13 - Average booking lead time by event
+-- type and performance quarter
+-- ============================================
+
+-- Expected rows on the updated seed: 12
+\echo 'Q13 - Average Booking Lead Time'
+
+SELECT
+    e.event_type,
+    EXTRACT(YEAR FROM p.start_time)::INTEGER
+        AS performance_year,
+    EXTRACT(QUARTER FROM p.start_time)::INTEGER
+        AS performance_quarter,
+    COUNT(b.booking_id) AS booking_count,
+    ROUND(
+        AVG(
+            EXTRACT(
+                EPOCH FROM (p.start_time - b.held_at)
+            ) / 86400
+        ),
+        2
+    ) AS average_lead_days
+FROM booking b
+JOIN performance p
+    ON p.performance_id = b.performance_id
+JOIN event e
+    ON e.event_id = p.event_id
+WHERE b.status IN ('CONFIRMED', 'CHECKED_IN')
+  AND p.start_time >= TIMESTAMP '2026-01-01'
+  AND p.start_time < TIMESTAMP '2027-01-01'
+GROUP BY
+    e.event_type,
+    EXTRACT(YEAR FROM p.start_time),
+    EXTRACT(QUARTER FROM p.start_time)
+ORDER BY performance_quarter, e.event_type;
+
+
+-- ============================================
+-- Q14 - Ushers assigned to every section
+-- of a hall across its performances
+-- Relational division using double NOT EXISTS
+-- ============================================
+
+-- Expected rows on the updated seed: 0
+\echo 'Q14 - Complete Hall Section Coverage by Ushers'
+
+SELECT
+    st.staff_id,
+    st.full_name AS usher_name,
+    h.hall_id,
+    h.name AS hall_name,
+    v.name AS venue_name,
+    v.city
+FROM staff st
+JOIN hall h
+    ON h.venue_id = st.venue_id
+JOIN venue v
+    ON v.venue_id = h.venue_id
+WHERE st.staff_role = 'USHER'
+  AND EXISTS (
+      SELECT 1
+      FROM section sec
+      WHERE sec.hall_id = h.hall_id
+  )
+  AND NOT EXISTS (
+      SELECT 1
+      FROM section sec
+      WHERE sec.hall_id = h.hall_id
+        AND NOT EXISTS (
+            SELECT 1
+            FROM usher_assignment ua
+            JOIN performance p
+                ON p.performance_id = ua.performance_id
+            WHERE ua.staff_id = st.staff_id
+              AND ua.section_id = sec.section_id
+              AND p.hall_id = h.hall_id
+        )
+  )
+ORDER BY v.city, h.hall_id, st.staff_id;
+
+
+-- ============================================
+-- Q15A - Cities with customers but no venues
+-- ============================================
+
+-- Expected rows on the updated seed: 2
+\echo 'Q15A - Customer Cities Without Venues'
+
+SELECT city
+FROM customer
+
+EXCEPT
+
+SELECT city
+FROM venue
+
+ORDER BY city;
+
+
+-- ============================================
+-- Q15B - Cities with both customers and venues
+-- ============================================
+
+-- Expected rows on the updated seed: 6
+\echo 'Q15B - Cities With Customers and Venues'
+
+SELECT city
+FROM customer
+
+INTERSECT
+
+SELECT city
+FROM venue
+
+ORDER BY city;
+
+
+-- ============================================
+-- Q16 - Ticket revenue per venue and hall
+-- Include venue subtotals and grand total
+-- ============================================
+
+-- Expected rows on the updated seed: 19
+\echo 'Q16 - Venue and Hall Revenue Rollup'
+
+WITH hall_revenue AS (
+    SELECT
+        p.hall_id,
+        COUNT(bl.line_no) AS tickets_sold,
+        SUM(bl.ticket_price) AS ticket_revenue
+    FROM performance p
+    JOIN booking b
+        ON b.performance_id = p.performance_id
+    JOIN booking_line bl
+        ON bl.booking_id = b.booking_id
+    WHERE b.status IN ('CONFIRMED', 'CHECKED_IN')
+    GROUP BY p.hall_id
+)
+SELECT
+    CASE
+        WHEN GROUPING(v.venue_id) = 1
+        THEN 'ALL VENUES'
+        ELSE v.name
+    END AS venue_name,
+    CASE
+        WHEN GROUPING(h.hall_id) = 1
+        THEN 'ALL HALLS'
+        ELSE h.name
+    END AS hall_name,
+    COALESCE(SUM(hr.tickets_sold), 0) AS tickets_sold,
+    COALESCE(SUM(hr.ticket_revenue), 0)
+        AS ticket_revenue,
+    CASE
+        WHEN GROUPING(v.venue_id) = 1
+        THEN 'GRAND TOTAL'
+        WHEN GROUPING(h.hall_id) = 1
+        THEN 'VENUE SUBTOTAL'
+        ELSE 'HALL DETAIL'
+    END AS aggregation_level
+FROM venue v
+JOIN hall h
+    ON h.venue_id = v.venue_id
+LEFT JOIN hall_revenue hr
+    ON hr.hall_id = h.hall_id
+GROUP BY ROLLUP(
+    (v.venue_id, v.name),
+    (h.hall_id, h.name)
+)
+ORDER BY
+    GROUPING(v.venue_id),
+    v.venue_id,
+    GROUPING(h.hall_id),
+    h.hall_id;
+
+
+-- ============================================
+-- Q17 - Percentage of tickets sold during
+-- the final seven days before performances
+-- Grouped by performance month
+-- ============================================
+
+-- Expected rows on the updated seed: 12
+\echo 'Q17 - Last-Minute Ticket Sales'
+
+WITH months AS (
+    SELECT generate_series(
+        TIMESTAMP '2026-01-01',
+        TIMESTAMP '2026-12-01',
+        INTERVAL '1 month'
+    ) AS month_start
+),
+monthly_sales AS (
+    SELECT
+        DATE_TRUNC('month', p.start_time) AS month_start,
+        COUNT(bl.line_no) AS total_tickets,
+        COUNT(bl.line_no) FILTER (
+            WHERE b.confirmed_at >=
+                p.start_time - INTERVAL '7 days'
+              AND b.confirmed_at < p.start_time
+        ) AS last_minute_tickets
+    FROM performance p
+    JOIN booking b
+        ON b.performance_id = p.performance_id
+    JOIN booking_line bl
+        ON bl.booking_id = b.booking_id
+    WHERE b.status IN ('CONFIRMED', 'CHECKED_IN')
+      AND p.start_time >= TIMESTAMP '2026-01-01'
+      AND p.start_time < TIMESTAMP '2027-01-01'
+    GROUP BY DATE_TRUNC('month', p.start_time)
+)
+SELECT
+    TO_CHAR(m.month_start, 'YYYY-MM') AS performance_month,
+    COALESCE(ms.total_tickets, 0) AS total_tickets,
+    COALESCE(ms.last_minute_tickets, 0)
+        AS last_minute_tickets,
+    ROUND(
+        100.0 * COALESCE(ms.last_minute_tickets, 0)
+        / NULLIF(ms.total_tickets, 0),
+        2
+    ) AS last_minute_percentage
+FROM months m
+LEFT JOIN monthly_sales ms
+    ON ms.month_start = m.month_start
+ORDER BY m.month_start;
+
+
+-- ============================================
+-- Q18 - ABC classification of events
+-- Based on cumulative ticket revenue in 2026
+-- A: First 80 percent
+-- B: Next 15 percent
+-- C: Remaining 5 percent
+-- ============================================
+
+-- Expected rows on the updated seed: 40
+\echo 'Q18 - ABC Event Revenue Classification'
+
+WITH event_revenue AS (
+    SELECT
+        e.event_id,
+        e.title,
+        COALESCE(SUM(bl.ticket_price), 0)
+            AS ticket_revenue
+    FROM event e
+    LEFT JOIN performance p
+        ON p.event_id = e.event_id
+    LEFT JOIN booking b
+        ON b.performance_id = p.performance_id
+        AND b.status IN ('CONFIRMED', 'CHECKED_IN')
+        AND b.confirmed_at >= TIMESTAMP '2026-01-01'
+        AND b.confirmed_at < TIMESTAMP '2027-01-01'
+    LEFT JOIN booking_line bl
+        ON bl.booking_id = b.booking_id
+    GROUP BY e.event_id, e.title
+),
+cumulative_revenue AS (
+    SELECT
+        *,
+        SUM(ticket_revenue) OVER ()
+            AS total_revenue,
+        SUM(ticket_revenue) OVER (
+            ORDER BY ticket_revenue DESC, event_id
+            ROWS BETWEEN UNBOUNDED PRECEDING
+                AND CURRENT ROW
+        ) AS running_revenue
+    FROM event_revenue
+)
+SELECT
+    event_id,
+    title,
+    ticket_revenue,
+    ROUND(
+        100.0 * ticket_revenue
+        / NULLIF(total_revenue, 0),
+        2
+    ) AS revenue_percentage,
+    ROUND(
+        100.0 * running_revenue
+        / NULLIF(total_revenue, 0),
+        2
+    ) AS cumulative_percentage,
+    CASE
+        WHEN total_revenue = 0 THEN 'C'
+        WHEN (running_revenue - ticket_revenue)
+            < total_revenue * 0.80 THEN 'A'
+        WHEN (running_revenue - ticket_revenue)
+            < total_revenue * 0.95 THEN 'B'
+        ELSE 'C'
+    END AS abc_class
+FROM cumulative_revenue
+ORDER BY ticket_revenue DESC, event_id;
+
+
+-- ============================================
+-- Q19 - Historical running seat availability
+-- Use the earliest scheduled performance
+-- Initial availability is zero before history
+-- ============================================
+
+-- Expected rows on the updated seed: 673
+\echo 'Q19 - Running Seat Availability History'
+
+WITH selected_performance AS (
+    SELECT performance_id
+    FROM performance
+    ORDER BY start_time, performance_id
+    LIMIT 1
+),
+status_changes AS (
+    SELECT
+        ssh.history_id,
+        ssh.performance_id,
+        ssh.seat_id,
+        ssh.changed_at,
+        ssh.old_status,
+        ssh.new_status,
+        (
+            CASE WHEN ssh.new_status = 'AVAILABLE'
+                 THEN 1 ELSE 0 END
+            -
+            CASE WHEN ssh.old_status = 'AVAILABLE'
+                 THEN 1 ELSE 0 END
+        ) AS availability_change
+    FROM seat_status_history ssh
+    JOIN selected_performance sp
+        ON sp.performance_id = ssh.performance_id
+)
+SELECT
+    history_id,
+    performance_id,
+    seat_id,
+    changed_at,
+    old_status,
+    new_status,
+    availability_change,
+    SUM(availability_change) OVER (
+        ORDER BY changed_at, history_id
+        ROWS BETWEEN UNBOUNDED PRECEDING
+            AND CURRENT ROW
+    ) AS running_available_seats
+FROM status_changes
+ORDER BY changed_at, history_id;
+
+
+-- ============================================
+-- Q20 - Late ticket check-ins
+-- Calculate late minutes and each customer's
+-- total number of late ticket check-ins
+-- ============================================
+
+-- Expected rows on the updated seed: 300
+\echo 'Q20 - Late Check-In Analysis'
+
+WITH late_check_ins AS (
+    SELECT
+        c.customer_id,
+        c.full_name,
+        b.booking_id,
+        ci.line_no,
+        e.title AS event_title,
+        p.performance_id,
+        p.start_time,
+        ci.checked_in_at,
+        ROUND(
+            EXTRACT(
+                EPOCH FROM
+                    (ci.checked_in_at - p.start_time)
+            ) / 60,
+            2
+        ) AS late_minutes
+    FROM check_in ci
+    JOIN booking b
+        ON b.booking_id = ci.booking_id
+    JOIN customer c
+        ON c.customer_id = b.customer_id
+    JOIN performance p
+        ON p.performance_id = b.performance_id
+    JOIN event e
+        ON e.event_id = p.event_id
+    WHERE ci.checked_in_at > p.start_time
+)
+SELECT
+    *,
+    COUNT(*) OVER (
+        PARTITION BY customer_id
+    ) AS customer_total_late_check_ins,
+    SUM(late_minutes) OVER (
+        PARTITION BY customer_id
+    ) AS customer_total_late_minutes
+FROM late_check_ins
+ORDER BY
+    customer_total_late_check_ins DESC,
+    customer_id,
+    checked_in_at,
+    booking_id,
+    line_no;
+
+
 COMMIT;
 
-\echo 'SUCCESS: SQL Queries 01-10 executed.'
+\echo 'SUCCESS: SQL Queries 01-20 executed.'
