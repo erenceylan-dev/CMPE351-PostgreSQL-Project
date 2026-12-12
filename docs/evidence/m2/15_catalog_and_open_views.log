@@ -1,0 +1,46 @@
+DO
+psql:C:/Users/offic/AppData/Local/Temp/ladin_query_content_20261212_180912.sql:9: NOTICE:  PASS: 25 base tables, 4 enums, primary keys and required names
+       view_name       | row_count 
+-----------------------+-----------
+ v_seat_availability   |       120
+ v_open_bookings       |        24
+ v_monthly_sales       |        12
+ v_booking_balance     |       960
+ v_organizer_directory |        10
+(5 rows)
+
+ performance_id | event_id |      event_title      | hall_id |     start_time      | capacity | held | sold | blocked | available | almost_sold_out 
+----------------+----------+-----------------------+---------+---------------------+----------+------+------+---------+-----------+-----------------
+              1 |       29 | Cinema Screening 38   |       1 | 2026-11-17 18:00:00 |      240 |    0 |    0 |       1 |       239 | f
+              2 |        9 | Live Music Concert 33 |       1 | 2026-05-17 18:00:00 |      240 |    0 |   18 |       1 |       221 | f
+              3 |       17 | Cinema Screening 35   |       1 | 2026-10-13 18:00:00 |      240 |    0 |   18 |       1 |       221 | f
+(3 rows)
+
+ booking_id | customer_id | performance_id | staff_id |  channel   | status |       held_at       | confirmed_at | total_amount 
+------------+-------------+----------------+----------+------------+--------+---------------------+--------------+--------------
+        937 |          97 |             83 |          | ONLINE     | HELD   | 2026-12-08 18:00:00 |              |      4068.00
+        938 |          98 |             83 |          | ONLINE     | HELD   | 2026-12-08 18:00:00 |              |      4068.00
+        939 |          99 |             83 |       23 | BOX_OFFICE | HELD   | 2026-12-08 18:00:00 |              |      4068.00
+(3 rows)
+
+ month_start | sales_month | confirmed_bookings | confirmed_booking_value | total_payments | total_refunds | net_sales | average_booking_value 
+-------------+-------------+--------------------+-------------------------+----------------+---------------+-----------+-----------------------
+ 2026-01-01  | 2026-01     |                303 |               805611.60 |      805611.60 |             0 | 805611.60 |               2658.78
+ 2026-02-01  | 2026-02     |                 72 |               268416.00 |      268416.00 |             0 | 268416.00 |               3728.00
+ 2026-03-01  | 2026-03     |                 68 |               255960.00 |      255960.00 |             0 | 255960.00 |               3764.12
+(3 rows)
+
+ booking_id |   status   | total_amount |  paid   | refunded | outstanding 
+------------+------------+--------------+---------+----------+-------------
+          1 | CHECKED_IN |      3453.84 | 3453.84 |        0 |        0.00
+          2 | CHECKED_IN |      3417.48 | 3417.48 |        0 |        0.00
+          3 | CHECKED_IN |      3381.12 | 3381.12 |        0 |        0.00
+(3 rows)
+
+ organizer_id |       name        |         email          |    phone    
+--------------+-------------------+------------------------+-------------
+            1 | Ladin Organizer 1 | organizer1@example.com | 05550000001
+            2 | Ladin Organizer 2 | organizer2@example.com | 05550000002
+            3 | Ladin Organizer 3 | organizer3@example.com | 05550000003
+(3 rows)
+

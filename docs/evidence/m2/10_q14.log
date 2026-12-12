@@ -1,0 +1,99 @@
+BEGIN
+SET
+CREATE VIEW
+SELECT 4
+SELECT 2
+psql:sql/20_query14_tests.sql:113: NOTICE:  PASS: Two distinct usher candidates selected
+DO
+Selected test candidates
+ staff_id | hall_id | slot 
+----------+---------+------
+        9 |       1 |    1
+       10 |       1 |    2
+(2 rows)
+
+CREATE TABLE
+CREATE VIEW
+CREATE FUNCTION
+CREATE FUNCTION
+ q14_assert 
+------------
+ 
+(1 row)
+
+psql:sql/20_query14_tests.sql:219: NOTICE:  PASS: Negative baseline - exact key set verified (0 rows)
+ q14_set_winner 
+----------------
+ 
+(1 row)
+
+INSERT 0 1
+ q14_assert 
+------------
+ 
+(1 row)
+
+Case A - Expected keys
+psql:sql/20_query14_tests.sql:231: NOTICE:  PASS: Positive case A - exact key set verified (1 rows)
+ staff_id | hall_id 
+----------+---------
+        9 |       1
+(1 row)
+
+Case A - Actual keys
+ staff_id | hall_id 
+----------+---------
+        9 |       1
+(1 row)
+
+SELECT 1
+ q14_set_winner 
+----------------
+ 
+(1 row)
+
+psql:sql/20_query14_tests.sql:282: NOTICE:  PASS: Same row count but different keys detected
+DO
+Equal-cardinality wrong-key comparison
+ difference | staff_id | hall_id 
+------------+----------+---------
+ MISSING    |        9 |       1
+ UNEXPECTED |       10 |       1
+(2 rows)
+
+DO
+psql:sql/20_query14_tests.sql:312: NOTICE:  PASS: Exact-key assertion rejects wrong keys
+DELETE 1
+INSERT 0 1
+ q14_assert 
+------------
+ 
+(1 row)
+
+Case B - Expected keys
+psql:sql/20_query14_tests.sql:323: NOTICE:  PASS: Positive case B - exact key set verified (1 rows)
+ staff_id | hall_id 
+----------+---------
+       10 |       1
+(1 row)
+
+Case B - Actual keys
+ staff_id | hall_id 
+----------+---------
+       10 |       1
+(1 row)
+
+ q14_set_winner 
+----------------
+ 
+(1 row)
+
+DELETE 1
+ q14_assert 
+------------
+ 
+(1 row)
+
+psql:sql/20_query14_tests.sql:337: NOTICE:  PASS: Both ushers incomplete - exact key set verified (0 rows)
+ROLLBACK
+SUCCESS: All Q14 exact-key and equal-cardinality tests passed.

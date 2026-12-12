@@ -1,0 +1,51 @@
+BEGIN
+DROP SCHEMA
+psql:sql/00_reset.sql:11: NOTICE:  schema "ticket" does not exist, skipping
+CREATE SCHEMA
+SET
+COMMIT
+BEGIN
+SET
+CREATE TYPE
+CREATE TYPE
+CREATE TYPE
+CREATE TYPE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+COMMIT
+BEGIN
+SET
+psql:sql/20_core_schema_tests.sql:124: NOTICE:  PASS: Valid records accepted
+psql:sql/20_core_schema_tests.sql:124: NOTICE:  PASS: Primary key constraint
+psql:sql/20_core_schema_tests.sql:124: NOTICE:  PASS: Foreign key constraint
+psql:sql/20_core_schema_tests.sql:124: NOTICE:  PASS: Unique seat constraint
+psql:sql/20_core_schema_tests.sql:124: NOTICE:  PASS: Check constraint
+psql:sql/20_core_schema_tests.sql:124: NOTICE:  PASS: Not null constraint
+psql:sql/20_core_schema_tests.sql:124: NOTICE:  PASS: ON DELETE RESTRICT
+psql:sql/20_core_schema_tests.sql:124: NOTICE:  PASS: Commission rate constraint
+psql:sql/20_core_schema_tests.sql:124: NOTICE:  SUCCESS: All core schema tests passed
+DO
+ROLLBACK

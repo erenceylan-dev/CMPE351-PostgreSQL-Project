@@ -1,0 +1,51 @@
+BEGIN
+SET
+ events | concerts | theatre_plays | film_screenings 
+--------+----------+---------------+-----------------
+     40 |       13 |            14 |              13
+(1 row)
+
+ removed_subtype_event_id 
+--------------------------
+                        2
+(1 row)
+
+DELETE 1
+ events | concerts | theatre_plays | film_screenings 
+--------+----------+---------------+-----------------
+     40 |       12 |            14 |              13
+(1 row)
+
+SET
+psql:sql/20_seed_data_tests.sql:297: NOTICE:  PASS: venue contains 6 records
+psql:sql/20_seed_data_tests.sql:297: NOTICE:  PASS: hall contains 12 records
+psql:sql/20_seed_data_tests.sql:297: NOTICE:  PASS: seat contains 2880 records
+psql:sql/20_seed_data_tests.sql:297: NOTICE:  PASS: ticket_category contains 4 records
+psql:sql/20_seed_data_tests.sql:297: NOTICE:  PASS: organizer contains 10 records
+psql:sql/20_seed_data_tests.sql:297: NOTICE:  PASS: event contains 40 records
+psql:sql/20_seed_data_tests.sql:297: NOTICE:  PASS: performance contains 120 records
+psql:sql/20_seed_data_tests.sql:297: NOTICE:  PASS: customer contains 300 records
+psql:sql/20_seed_data_tests.sql:297: NOTICE:  PASS: staff contains 30 records
+psql:sql/20_seed_data_tests.sql:297: NOTICE:  PASS: booking contains 960 records
+psql:sql/20_seed_data_tests.sql:297: NOTICE:  PASS: booking_line contains 2880 records
+psql:sql/20_seed_data_tests.sql:297: NOTICE:  PASS: payment contains 900 records
+psql:sql/20_seed_data_tests.sql:297: NOTICE:  PASS: refund contains 30 records
+psql:sql/20_seed_data_tests.sql:297: NOTICE:  PASS: promo_code contains 10 records
+psql:sql/20_seed_data_tests.sql:297: NOTICE:  PASS: promo_redemption contains 100 records
+psql:sql/20_seed_data_tests.sql:297: NOTICE:  PASS: check_in contains 1500 records
+psql:sql/20_seed_data_tests.sql:297: NOTICE:  PASS: usher_assignment contains 240 records
+psql:sql/20_seed_data_tests.sql:297: NOTICE:  PASS: All 12 months covered
+psql:sql/20_seed_data_tests.sql:297: NOTICE:  PASS: City coverage
+psql:sql/20_seed_data_tests.sql:297: NOTICE:  PASS: Booking totals
+psql:sql/20_seed_data_tests.sql:297: NOTICE:  PASS: Payment amounts
+psql:sql/20_seed_data_tests.sql:297: NOTICE:  PASS: Refund amounts
+psql:sql/20_seed_data_tests.sql:297: NOTICE:  PASS: Promotion limits
+psql:sql/20_seed_data_tests.sql:297: NOTICE:  PASS: Promotion validity dates
+psql:sql/20_seed_data_tests.sql:297: NOTICE:  PASS: Booking seat hall consistency
+psql:sql/20_seed_data_tests.sql:297: NOTICE:  PASS: Available seat counters
+psql:sql/20_seed_data_tests.sql:297: NOTICE:  PASS: Latest seat status history
+psql:sql/20_seed_data_tests.sql:297: NOTICE:  PASS: Check-in booking statuses
+psql:sql/20_seed_data_tests.sql:297: NOTICE:  PASS: 3 performances at least 90 percent sold
+psql:sql/20_seed_data_tests.sql:297: NOTICE:  PASS: Complete seat coverage
+psql:sql/20_seed_data_tests.sql:297: ERROR:  FAIL: Invalid event specialization
+CONTEXT:  PL/pgSQL function inline_code_block line 284 at RAISE

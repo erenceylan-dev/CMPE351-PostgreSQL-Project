@@ -1,0 +1,85 @@
+BEGIN
+psql:sql/00_reset.sql:11: NOTICE:  drop cascades to 29 other objects
+DETAIL:  drop cascades to type ticket.event_type
+drop cascades to type ticket.booking_status
+drop cascades to type ticket.seat_state
+drop cascades to type ticket.booking_channel
+drop cascades to table ticket.venue
+drop cascades to table ticket.hall
+drop cascades to table ticket.ticket_category
+drop cascades to table ticket.section
+drop cascades to table ticket.seat
+drop cascades to table ticket.organizer
+drop cascades to table ticket.event
+drop cascades to table ticket.concert
+drop cascades to table ticket.theatre_play
+drop cascades to table ticket.film_screening
+drop cascades to table ticket.performance
+drop cascades to table ticket.price_list
+drop cascades to table ticket.customer
+drop cascades to table ticket.staff
+drop cascades to table ticket.booking
+drop cascades to table ticket.booking_line
+drop cascades to table ticket.promo_code
+drop cascades to table ticket.promo_redemption
+drop cascades to table ticket.payment
+drop cascades to table ticket.refund
+drop cascades to table ticket.check_in
+drop cascades to table ticket.seat_status
+drop cascades to table ticket.seat_status_history
+drop cascades to table ticket.usher_assignment
+drop cascades to table ticket.audit_log
+DROP SCHEMA
+CREATE SCHEMA
+SET
+COMMIT
+BEGIN
+SET
+CREATE TYPE
+CREATE TYPE
+CREATE TYPE
+CREATE TYPE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+COMMIT
+BEGIN
+SET
+psql:sql/20_relational_schema_tests.sql:270: NOTICE:  PASS: Valid relational records accepted
+psql:sql/20_relational_schema_tests.sql:270: NOTICE:  PASS: Invalid performance duration rejected
+psql:sql/20_relational_schema_tests.sql:270: NOTICE:  PASS: Negative seat count rejected
+psql:sql/20_relational_schema_tests.sql:270: NOTICE:  PASS: Negative price rejected
+psql:sql/20_relational_schema_tests.sql:270: NOTICE:  PASS: Duplicate customer email rejected
+psql:sql/20_relational_schema_tests.sql:270: NOTICE:  PASS: Self supervision rejected
+psql:sql/20_relational_schema_tests.sql:270: NOTICE:  PASS: Duplicate booking seat rejected
+psql:sql/20_relational_schema_tests.sql:270: NOTICE:  PASS: Invalid promotion discount rejected
+psql:sql/20_relational_schema_tests.sql:270: NOTICE:  PASS: Negative payment rejected
+psql:sql/20_relational_schema_tests.sql:270: NOTICE:  PASS: Negative refund rejected
+psql:sql/20_relational_schema_tests.sql:270: NOTICE:  PASS: Referenced performance protected
+psql:sql/20_relational_schema_tests.sql:270: NOTICE:  PASS: Held seat requires booking
+psql:sql/20_relational_schema_tests.sql:270: NOTICE:  PASS: Box-office booking requires staff
+psql:sql/20_relational_schema_tests.sql:270: NOTICE:  SUCCESS: All relational schema tests passed
+DO
+ROLLBACK
