@@ -386,66 +386,62 @@ ORDER BY booking_id;
 
 
 -- ============================================
--- Q09 - December 2026 sold-seat sections
--- and usher coverage shortages
+-- Q09 - December performances with usher shortages
+-- Compare sold-seat section counts with the
+-- number of sections assigned an usher.
+-- Return only performances with a shortage.
 -- ============================================
 
--- Expected rows on the updated seed: 3
-\echo 'Q09 - December Usher Coverage'
+-- Expected rows on the updated seed: 0
+\echo 'Q09 - December Usher Shortages'
 
-WITH sold_sections AS (
+WITH sold_section_counts AS (
     SELECT
         ss.performance_id,
-        s.section_id,
-        COUNT(*) AS sold_seats
+        COUNT(DISTINCT s.section_id) AS sold_sections
     FROM seat_status ss
     JOIN seat s
         ON s.seat_id = ss.seat_id
     WHERE ss.status = 'SOLD'
-    GROUP BY ss.performance_id, s.section_id
+    GROUP BY ss.performance_id
 ),
-assigned_sections AS (
+usher_section_counts AS (
     SELECT
         performance_id,
-        section_id,
-        COUNT(*) AS assigned_ushers
+        COUNT(DISTINCT section_id) AS assigned_sections
     FROM usher_assignment
-    GROUP BY performance_id, section_id
+    GROUP BY performance_id
 )
 SELECT
     p.performance_id,
     e.title AS event_title,
     p.start_time,
+    v.name AS venue_name,
     v.city,
     h.name AS hall_name,
-    sec.name AS section_name,
-    ss.sold_seats,
-    COALESCE(ua.assigned_ushers, 0) AS assigned_ushers,
-    CASE
-        WHEN ua.assigned_ushers IS NULL
-            THEN 'SHORTAGE'
-        ELSE 'COVERED'
-    END AS coverage_status
-FROM sold_sections ss
-JOIN performance p
-    ON p.performance_id = ss.performance_id
+    COALESCE(sc.sold_sections, 0) AS sold_sections,
+    COALESCE(uc.assigned_sections, 0) AS assigned_sections,
+    COALESCE(sc.sold_sections, 0)
+        - COALESCE(uc.assigned_sections, 0)
+        AS section_shortage
+FROM performance p
 JOIN event e
     ON e.event_id = p.event_id
 JOIN hall h
     ON h.hall_id = p.hall_id
 JOIN venue v
     ON v.venue_id = h.venue_id
-JOIN section sec
-    ON sec.section_id = ss.section_id
-LEFT JOIN assigned_sections ua
-    ON ua.performance_id = ss.performance_id
-    AND ua.section_id = ss.section_id
+LEFT JOIN sold_section_counts sc
+    ON sc.performance_id = p.performance_id
+LEFT JOIN usher_section_counts uc
+    ON uc.performance_id = p.performance_id
 WHERE p.start_time >= TIMESTAMP '2026-12-01'
   AND p.start_time < TIMESTAMP '2027-01-01'
-ORDER BY
-    p.start_time,
-    p.performance_id,
-    sec.section_id;
+  AND COALESCE(sc.sold_sections, 0)
+      > COALESCE(uc.assigned_sections, 0)
+ORDER BY section_shortage DESC,
+         p.start_time,
+         p.performance_id;
 
 
 -- ============================================
@@ -619,13 +615,19 @@ ORDER BY performance_quarter, e.event_type;
 
 -- ============================================
 -- Q14 - Ushers assigned to every section
--- of a hall across its performances
--- Relational division using double NOT EXISTS
+-- of a given hall.
+-- Relational division using double NOT EXISTS.
+-- Hall ID 1 is the selected demonstration hall.
 -- ============================================
 
 -- Expected rows on the updated seed: 0
-\echo 'Q14 - Complete Hall Section Coverage by Ushers'
+\echo 'Q14 - Complete Coverage of a Given Hall'
 
+WITH selected_hall AS (
+    SELECT hall_id
+    FROM hall
+    WHERE hall_id = 1
+)
 SELECT
     st.staff_id,
     st.full_name AS usher_name,
@@ -634,8 +636,9 @@ SELECT
     v.name AS venue_name,
     v.city
 FROM staff st
+CROSS JOIN selected_hall sh
 JOIN hall h
-    ON h.venue_id = st.venue_id
+    ON h.hall_id = sh.hall_id
 JOIN venue v
     ON v.venue_id = h.venue_id
 WHERE st.staff_role = 'USHER'
@@ -658,7 +661,7 @@ WHERE st.staff_role = 'USHER'
               AND p.hall_id = h.hall_id
         )
   )
-ORDER BY v.city, h.hall_id, st.staff_id;
+ORDER BY st.staff_id;
 
 
 -- ============================================
