@@ -75,3 +75,48 @@ The expected key set is now verified independently.
 
 The test query was extracted from sql/10_queries.sql
 when the test script was generated.
+## Additional Lecturer Feedback - 13 December 2026
+
+### Partial Coverage Despite Sufficient Assignment Count
+
+A controlled fixture was created for hall 1 and staff 10.
+
+| Measurement | Actual result |
+|---|---:|
+| Required sections | 4 |
+| Assignment count | 4 |
+| Distinct covered sections | 3 |
+| Missing section ID | 4 |
+
+Despite having four assignments, staff 10 was correctly
+excluded from the Q14 result because one required
+section was missing.
+
+Expected and actual result keys matched exactly.
+
+### Cross-Hall Coverage Test
+
+The unfiltered distinct section count reached 5,
+exceeding the 4 required sections.
+
+However, only 3 sections of the target hall were covered.
+Assignments in another hall did not compensate for the
+missing target-hall section.
+
+### Actual PostgreSQL Output
+
+PASS: Assignment count is sufficient but one required section is missing
+
+PASS: Partial coverage excluded despite sufficient assignment count - exact key set verified (1 rows)
+
+PASS: Unfiltered distinct section count (5) reaches required count (4)
+
+PASS: Other-hall sections cannot replace missing target-hall sections - exact key set verified (1 rows)
+
+ROLLBACK
+
+Exit code: 0
+
+All previous Q14 regression tests also passed.
+The original query did not require modification.
+
