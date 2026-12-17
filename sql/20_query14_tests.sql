@@ -511,6 +511,366 @@ SELECT pg_temp.q14_assert(
     'Other-hall sections cannot replace missing target-hall sections'
 );
 
+
+-- TEST 9: Repeated performance identifiers across ushers.
+-- Lecturer feedback - December 2026.
+
+CREATE TEMP TABLE q14_repeat_performances ON COMMIT DROP AS
+SELECT
+    performance_id,
+    ROW_NUMBER() OVER (ORDER BY performance_id) AS rn
+FROM performance
+WHERE hall_id = 1
+ORDER BY performance_id
+LIMIT (SELECT COUNT(*) FROM q14_sections);
+
+DO $$
+BEGIN
+    IF (SELECT COUNT(*) FROM q14_repeat_performances)
+       <> (SELECT COUNT(*) FROM q14_sections)
+       OR (SELECT COUNT(*) FROM q14_repeat_performances) < 3
+    THEN
+        RAISE EXCEPTION
+            'FAIL: Insufficient performances for composite-key fixture';
+    END IF;
+END;
+$$;
+
+-- Assign both candidates to the same performances,
+-- covering every required section.
+
+DELETE FROM usher_assignment ua
+USING q14_candidates c, performance p
+WHERE ua.staff_id = c.staff_id
+  AND ua.performance_id = p.performance_id
+  AND p.hall_id = c.hall_id;
+
+INSERT INTO usher_assignment (
+    staff_id,
+    performance_id,
+    section_id
+)
+SELECT
+    c.staff_id,
+    rp.performance_id,
+    sec.section_id
+FROM q14_candidates c
+CROSS JOIN q14_repeat_performances rp
+JOIN q14_sections sec
+    ON sec.rn = rp.rn;
+
+DO $$
+BEGIN
+    IF (
+        SELECT COUNT(*)
+        FROM (
+            SELECT ua.performance_id
+            FROM usher_assignment ua
+            JOIN q14_candidates c
+                ON c.staff_id = ua.staff_id
+            JOIN q14_repeat_performances rp
+                ON rp.performance_id = ua.performance_id
+            GROUP BY ua.performance_id
+            HAVING COUNT(DISTINCT ua.staff_id) = 2
+        ) AS shared
+    ) <> (SELECT COUNT(*) FROM q14_repeat_performances)
+    THEN
+        RAISE EXCEPTION
+            'FAIL: Repeated performance fixture is invalid';
+    END IF;
+
+    RAISE NOTICE
+        'PASS: Both ushers share the same performance identifiers';
+END;
+$$;
+
+DELETE FROM q14_expected;
+
+INSERT INTO q14_expected
+SELECT staff_id, hall_id
+FROM q14_candidates;
+
+SELECT pg_temp.q14_assert(
+    'Repeated performances - both complete ushers'
+);
+
+\echo 'Repeated performances - expected keys'
+SELECT * FROM q14_expected ORDER BY staff_id, hall_id;
+
+\echo 'Repeated performances - actual keys'
+SELECT * FROM q14_actual ORDER BY staff_id, hall_id;
+
+
+-- TEST 10: Same performances but incomplete coverage.
+
+UPDATE usher_assignment
+SET section_id = (
+    SELECT section_id FROM q14_sections WHERE rn = 1
+)
+WHERE staff_id = (
+    SELECT staff_id FROM q14_candidates WHERE slot = 2
+)
+AND performance_id = (
+    SELECT performance_id
+    FROM q14_repeat_performances
+    ORDER BY rn DESC
+    LIMIT 1
+);
+
+DELETE FROM q14_expected
+WHERE staff_id = (
+    SELECT staff_id FROM q14_candidates WHERE slot = 2
+);
+
+SELECT pg_temp.q14_assert(
+    'Repeated performances - incomplete usher excluded'
+);
+
+
+-- TEST 11: Repeated local seat numbers.
+-- Q14 returns staff/hall keys.
+-- Seat-status identity is independently verified using
+-- (performance_id, seat_id).
+
+CREATE TEMP TABLE q14_repeat_seats ON COMMIT DROP AS
+WITH chosen_code AS (
+    SELECT
+        s.row_label,
+        s.seat_number
+    FROM seat s
+    JOIN section sec
+        ON sec.section_id = s.section_id
+    WHERE sec.hall_id = 1
+    GROUP BY s.row_label, s.seat_number
+    HAVING COUNT(DISTINCT s.section_id) >= 2
+    ORDER BY s.row_label, s.seat_number
+    LIMIT 1
+)
+SELECT
+    s.seat_id,
+    s.section_id,
+    s.row_label,
+    s.seat_number
+FROM seat s
+JOIN section sec
+    ON sec.section_id = s.section_id
+JOIN chosen_code cc
+    ON cc.row_label = s.row_label
+   AND cc.seat_number = s.seat_number
+WHERE sec.hall_id = 1
+ORDER BY s.section_id, s.seat_id
+LIMIT 2;
+
+DO $$
+BEGIN
+    IF (SELECT COUNT(*) FROM q14_repeat_seats) <> 2
+       OR (
+           SELECT COUNT(DISTINCT section_id)
+           FROM q14_repeat_seats
+       ) <> 2
+       OR (
+           SELECT COUNT(DISTINCT (row_label, seat_number))
+           FROM q14_repeat_seats
+       ) <> 1
+    THEN
+        RAISE EXCEPTION
+            'FAIL: Repeated seat-number fixture is invalid';
+    END IF;
+
+    RAISE NOTICE
+        'PASS: Same local seat code exists in two distinct sections';
+END;
+$$;
+
+SELECT * FROM q14_repeat_seats ORDER BY section_id;
+
+CREATE TEMP TABLE q14_repeat_seat_expected (
+    performance_id INTEGER NOT NULL,
+    seat_id INTEGER NOT NULL,
+    PRIMARY KEY (performance_id, seat_id)
+) ON COMMIT DROP;
+
+INSERT INTO q14_repeat_seat_expected
+SELECT
+    rp.performance_id,
+    rs.seat_id
+FROM q14_repeat_performances rp
+CROSS JOIN q14_repeat_seats rs
+WHERE rp.rn <= 2;
+
+CREATE TEMP VIEW q14_repeat_seat_actual AS
+SELECT
+    ss.performance_id,
+    ss.seat_id
+FROM seat_status ss
+JOIN seat s
+    ON s.seat_id = ss.seat_id
+JOIN section sec
+    ON sec.section_id = s.section_id
+JOIN performance p
+    ON p.performance_id = ss.performance_id
+WHERE p.hall_id = 1
+  AND sec.hall_id = p.hall_id
+  AND p.performance_id IN (
+      SELECT performance_id
+      FROM q14_repeat_performances
+      WHERE rn <= 2
+  )
+  AND EXISTS (
+      SELECT 1
+      FROM q14_repeat_seats rs
+      WHERE rs.section_id = s.section_id
+        AND rs.row_label = s.row_label
+        AND rs.seat_number = s.seat_number
+  );
+
+CREATE TEMP VIEW q14_repeat_seat_differences AS
+
+SELECT 'MISSING' AS difference, d.*
+FROM (
+    SELECT performance_id, seat_id
+    FROM q14_repeat_seat_expected
+
+    EXCEPT ALL
+
+    SELECT performance_id, seat_id
+    FROM q14_repeat_seat_actual
+) d
+
+UNION ALL
+
+SELECT 'UNEXPECTED' AS difference, d.*
+FROM (
+    SELECT performance_id, seat_id
+    FROM q14_repeat_seat_actual
+
+    EXCEPT ALL
+
+    SELECT performance_id, seat_id
+    FROM q14_repeat_seat_expected
+) d;
+
+CREATE FUNCTION pg_temp.q14_assert_seat_keys(p_case TEXT)
+RETURNS VOID
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM q14_repeat_seat_differences
+    ) THEN
+        RAISE EXCEPTION
+            'FAIL: % - composite seat keys differ',
+            p_case
+            USING ERRCODE = 'P1411';
+    END IF;
+
+    RAISE NOTICE
+        'PASS: % - exact composite key set verified (% rows)',
+        p_case,
+        (SELECT COUNT(*) FROM q14_repeat_seat_actual);
+END;
+$$;
+
+SELECT pg_temp.q14_assert_seat_keys(
+    'Repeated performance and seat identifiers'
+);
+
+\echo 'Expected seat composite keys'
+
+SELECT *
+FROM q14_repeat_seat_expected
+ORDER BY performance_id, seat_id;
+
+\echo 'Actual seat composite keys'
+
+SELECT *
+FROM q14_repeat_seat_actual
+ORDER BY performance_id, seat_id;
+
+
+-- TEST 12: Equal cardinality but incorrect composite keys.
+
+UPDATE q14_repeat_seat_expected
+SET performance_id = (
+    SELECT performance_id
+    FROM q14_repeat_performances
+    WHERE rn = 3
+)
+WHERE performance_id = (
+    SELECT performance_id
+    FROM q14_repeat_performances
+    WHERE rn = 1
+)
+AND seat_id = (
+    SELECT MIN(seat_id)
+    FROM q14_repeat_seats
+);
+
+\echo 'Equal-cardinality composite-key differences'
+
+SELECT *
+FROM q14_repeat_seat_differences
+ORDER BY difference, performance_id, seat_id;
+
+DO $$
+BEGIN
+    IF (SELECT COUNT(*) FROM q14_repeat_seat_expected) <> 4
+       OR (SELECT COUNT(*) FROM q14_repeat_seat_actual) <> 4
+    THEN
+        RAISE EXCEPTION
+            'FAIL: Equal-cardinality fixture is invalid';
+    END IF;
+
+    IF (
+        SELECT COUNT(*)
+        FROM q14_repeat_seat_differences
+        WHERE difference = 'MISSING'
+    ) <> 1
+    OR (
+        SELECT COUNT(*)
+        FROM q14_repeat_seat_differences
+        WHERE difference = 'UNEXPECTED'
+    ) <> 1
+    THEN
+        RAISE EXCEPTION
+            'FAIL: Composite-key mismatch was not detected';
+    END IF;
+
+    BEGIN
+        PERFORM pg_temp.q14_assert_seat_keys(
+            'Deliberately incorrect composite keys'
+        );
+
+        RAISE EXCEPTION
+            'FAIL: Incorrect composite key set was accepted';
+
+    EXCEPTION
+        WHEN SQLSTATE 'P1411' THEN
+            RAISE NOTICE
+                'PASS: Equal row counts but incorrect composite keys rejected';
+    END;
+END;
+$$;
+
+-- Restore correct expected keys.
+
+UPDATE q14_repeat_seat_expected
+SET performance_id = (
+    SELECT performance_id
+    FROM q14_repeat_performances
+    WHERE rn = 1
+)
+WHERE performance_id = (
+    SELECT performance_id
+    FROM q14_repeat_performances
+    WHERE rn = 3
+);
+
+SELECT pg_temp.q14_assert_seat_keys(
+    'Restored complete composite key set'
+);
+
+
 -- Restore all original data.
 
 ROLLBACK;

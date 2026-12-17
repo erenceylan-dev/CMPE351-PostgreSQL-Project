@@ -120,3 +120,82 @@ Exit code: 0
 All previous Q14 regression tests also passed.
 The original query did not require modification.
 
+
+## December 17, 2026 - Repeated Composite-Key Regression Tests
+
+Following the latest lecturer feedback, additional tests
+were implemented in sql/20_query14_tests.sql.
+
+### Q14 Repeated Performance Identifiers
+
+Two ushers were assigned to the same performances.
+
+Expected and actual complete coverage keys:
+
+| staff_id | hall_id |
+|---:|---:|
+| 9 | 1 |
+| 10 | 1 |
+
+Both exact result keys were verified.
+
+After removing one required section from the second
+usher's coverage, the incomplete usher was correctly excluded.
+
+### Repeated Local Seat Numbers
+
+The same local seat code A1 exists in two sections:
+
+| seat_id | section_id | Local seat |
+|---:|---:|---|
+| 1 | 1 | A1 |
+| 61 | 2 | A1 |
+
+Q14 returns staff and hall identifiers.
+Seat-status composite keys were therefore verified independently
+without changing the original Q14 query.
+
+Expected and actual seat-status composite keys:
+
+| performance_id | seat_id |
+|---:|---:|
+| 1 | 1 |
+| 1 | 61 |
+| 2 | 1 |
+| 2 | 61 |
+
+Both result sets contained the same four composite keys.
+
+### Equal-Cardinality Negative Test
+
+One expected key was deliberately replaced.
+
+| Difference | performance_id | seat_id |
+|---|---:|---:|
+| MISSING | 3 | 1 |
+| UNEXPECTED | 1 | 1 |
+
+Although both result sets contained four rows,
+the incorrect composite-key set was rejected.
+
+Bidirectional EXCEPT ALL comparisons verified exact
+result identity rather than row counts alone.
+
+### Actual PostgreSQL Results
+
+    PASS: Both ushers share the same performance identifiers
+    PASS: Repeated performances - both complete ushers
+    PASS: Repeated performances - incomplete usher excluded
+    PASS: Same local seat code exists in two distinct sections
+    PASS: Repeated performance and seat identifiers
+    PASS: Equal row counts but incorrect composite keys rejected
+    PASS: Restored complete composite key set
+    ROLLBACK
+    SUCCESS: All Q14 exact-key and equal-cardinality tests passed.
+    Exit code: 0
+
+All original and additional tests passed on PostgreSQL 17.
+
+The test transaction was rolled back successfully.
+
+The original M1 and M2 submission tags are preserved.
