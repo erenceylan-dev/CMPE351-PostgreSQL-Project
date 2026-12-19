@@ -260,6 +260,132 @@ BEGIN
 
     RAISE NOTICE 'PASS: Exhausted promo has zero uses remaining';
 
+    -- Lecturer feedback: December 19, 2026.
+
+    DECLARE
+        v_second_booking_id INTEGER := -1702;
+        v_second_seat_id INTEGER;
+        v_error_state TEXT;
+        v_error_constraint TEXT;
+    BEGIN
+
+        SELECT seat_id
+        INTO v_second_seat_id
+        FROM seat_status
+        WHERE performance_id = v_performance_id
+          AND status = 'AVAILABLE'
+          AND seat_id <> ALL(v_seats)
+        ORDER BY seat_id
+        LIMIT 1;
+
+        IF v_second_seat_id IS NULL THEN
+            RAISE EXCEPTION 'FAIL: Missing test seat';
+        END IF;
+
+        RAISE NOTICE
+            'Remaining promo uses before second transaction: %',
+            ticket.promo_uses_left(v_promo_id);
+
+        BEGIN
+
+            INSERT INTO booking (
+                booking_id, customer_id, performance_id,
+                channel, status, held_at
+            )
+            VALUES (
+                v_second_booking_id, v_customer_id,
+                v_performance_id, 'ONLINE', 'HELD', v_held_at
+            );
+
+            INSERT INTO booking_line (
+                booking_id, line_no, seat_id, ticket_price
+            )
+            VALUES (
+                v_second_booking_id, 1,
+                v_second_seat_id, 100.00
+            );
+
+            INSERT INTO promo_redemption (
+                booking_id, promo_code_id,
+                redeemed_at, discount_amount
+            )
+            VALUES (
+                v_second_booking_id, v_promo_id,
+                v_held_at, 10.00
+            );
+
+            RAISE EXCEPTION
+                'FAIL: Exhausted promotion accepted';
+
+        EXCEPTION
+            WHEN check_violation THEN
+
+                GET STACKED DIAGNOSTICS
+                    v_error_state = RETURNED_SQLSTATE,
+                    v_error_constraint = CONSTRAINT_NAME;
+
+                IF v_error_constraint IS DISTINCT FROM
+                   'promo_redemption_limit' THEN
+                    RAISE;
+                END IF;
+
+                RAISE NOTICE
+                    'PASS: Second promotion redemption rejected';
+
+                RAISE NOTICE
+                    'SQLSTATE: %, constraint: %',
+                    v_error_state, v_error_constraint;
+        END;
+
+        IF EXISTS (
+            SELECT 1 FROM booking
+            WHERE booking_id = v_second_booking_id
+        ) OR EXISTS (
+            SELECT 1 FROM booking_line
+            WHERE booking_id = v_second_booking_id
+        ) OR EXISTS (
+            SELECT 1 FROM promo_redemption
+            WHERE booking_id = v_second_booking_id
+        ) THEN
+            RAISE EXCEPTION
+                'FAIL: Failed transaction left partial records';
+        END IF;
+
+        IF NOT EXISTS (
+            SELECT 1 FROM promo_redemption
+            WHERE booking_id = v_booking_id
+              AND promo_code_id = v_promo_id
+              AND discount_amount = 30.00
+        ) THEN
+            RAISE EXCEPTION
+                'FAIL: Original redemption was lost';
+        END IF;
+
+        IF (
+            SELECT COUNT(*) FROM promo_redemption
+            WHERE promo_code_id = v_promo_id
+        ) <> 1 THEN
+            RAISE EXCEPTION 'FAIL: Incorrect redemption count';
+        END IF;
+
+        IF ticket.promo_uses_left(v_promo_id)
+           IS DISTINCT FROM 0 THEN
+            RAISE EXCEPTION 'FAIL: Remaining quota changed';
+        END IF;
+
+        RAISE NOTICE
+            'PASS: Failed transaction left no partial records';
+
+        RAISE NOTICE
+            'PASS: Original successful redemption preserved';
+
+        RAISE NOTICE
+            'PASS: Second transaction rejected; remaining promo uses = %',
+            ticket.promo_uses_left(v_promo_id);
+
+    END;
+
+
     -- BR4: current price list does not affect booked prices.
 
     UPDATE price_list

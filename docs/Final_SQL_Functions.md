@@ -86,3 +86,40 @@ A complete clean-build verification will be performed
 during final integration testing.
 
 The original M1 and M2 submission tags remain unchanged.
+
+
+## December 19, 2026 - Lecturer Feedback
+
+An exhausted promotion was tested using a second booking
+transaction after consuming its final redemption.
+
+The database trigger enforces promotion validity and
+redemption limits under BR5.
+
+| Verification | Actual result |
+|---|---|
+| Remaining quota before second transaction | 0 |
+| Second redemption rejected | PASS |
+| SQLSTATE | 23514 |
+| Constraint | promo_redemption_limit |
+| No partial booking records | PASS |
+| Original redemption preserved | PASS |
+| Remaining quota after rejection | 0 |
+
+The failed transaction was rolled back through a nested
+PL/pgSQL exception block.
+
+Promotion usage is counted from redemption rows.
+No separate redemption counter is stored.
+
+The promotion row is locked through an update to serialize
+concurrent redemption attempts.
+
+All previous and new function tests passed.
+
+    ROLLBACK
+    SUCCESS: All required SQL function tests passed.
+    Exit code: 0
+
+Concurrent redemption behavior will be tested separately
+during the concurrency experiments.
