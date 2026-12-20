@@ -1,0 +1,10 @@
+PASS: 01_lost_update | expected=9 | actual=9 | SQLSTATE=
+PASS: 01_row_lock | expected=8 | actual=8 | SQLSTATE=
+PASS: 01_atomic_update | expected=8 | actual=8 | SQLSTATE=
+PASS: 02_repeatable_read | expected=9 | actual=9 | SQLSTATE=40001
+PASS: 03_deadlock | expected=10 | actual=10 | SQLSTATE=40P01
+PASS: 03_ordered_locks | expected=10 | actual=10 | SQLSTATE=
+PASS: 04_write_skew_rc | expected=2 | actual=2 | SQLSTATE=
+PASS: 04_write_skew_rr | expected=2 | actual=2 | SQLSTATE=
+PASS: 04_write_skew_serializable | expected=1 | actual=1 | SQLSTATE=40001
+PASS: 04_guarded_promotion | expected=1 | actual=1 | SQLSTATE=23514

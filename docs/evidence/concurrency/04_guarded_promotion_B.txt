@@ -1,0 +1,18 @@
+Timing is on.
+Time: 3,152 ms
+BEGIN
+Time: 0,321 ms
+Time: 13,324 ms
+Observed remaining uses: 1
+ pg_sleep 
+----------
+ 
+(1 row)
+
+Time: 5009,462 ms (00:05,009)
+Time: 2146,605 ms (00:02,147)
+RESULT_SQLSTATE 23514
+Time: 8,351 ms
+ROLLBACK
+Time: 0,243 ms
+COMMIT_SQLSTATE 00000

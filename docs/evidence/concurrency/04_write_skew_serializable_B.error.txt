@@ -1,0 +1,4 @@
+psql:concurrency/04_write_skew_serializable_B.sql:41: ERROR:  40001: could not serialize access due to read/write dependencies among transactions
+DETAIL:  Reason code: Canceled on identification as a pivot, during commit attempt.
+HINT:  The transaction might succeed if retried.
+LOCATION:  PreCommit_CheckForSerializationFailure, predicate.c:4717

@@ -1,0 +1,12 @@
+Timing is on.
+Time: 2,178 ms
+BEGIN
+Time: 0,494 ms
+Session B requesting row lock
+Time: 3995,316 ms (00:03,995)
+Session B locked count 9
+UPDATE 1
+Time: 1,731 ms
+RESULT_SQLSTATE 00000
+COMMIT
+Time: 3,467 ms

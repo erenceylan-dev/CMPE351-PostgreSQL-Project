@@ -1,0 +1,24 @@
+Timing is on.
+Time: 1,596 ms
+BEGIN
+Time: 0,116 ms
+SET
+Time: 0,337 ms
+ seat_id 
+---------
+       2
+(1 row)
+
+Time: 4,491 ms
+Session B locked second seat
+ pg_sleep 
+----------
+ 
+(1 row)
+
+Time: 5001,784 ms (00:05,002)
+Time: 1044,438 ms (00:01,044)
+RESULT_SQLSTATE 40P01
+ROLLBACK
+Time: 0,159 ms
+COMMIT_SQLSTATE 00000

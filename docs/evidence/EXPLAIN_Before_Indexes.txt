@@ -1,0 +1,135 @@
+SET
+ANALYZE
+==================================================
+P1 - Running seat availability history
+==================================================
+                                                                    QUERY PLAN                                                                    
+--------------------------------------------------------------------------------------------------------------------------------------------------
+ WindowAgg  (cost=6113.61..6866.97 rows=5422 width=24) (actual time=16.921..19.547 rows=5599 loops=1)
+   Buffers: shared hit=2511
+   ->  Gather Merge  (cost=6113.47..6731.42 rows=5422 width=24) (actual time=16.906..18.221 rows=5599 loops=1)
+         Workers Planned: 1
+         Workers Launched: 1
+         Buffers: shared hit=2511
+         ->  Sort  (cost=5113.46..5121.44 rows=3189 width=24) (actual time=6.475..6.548 rows=2800 loops=2)
+               Sort Key: changed_at, history_id
+               Sort Method: quicksort  Memory: 411kB
+               Buffers: shared hit=2511
+               Worker 0:  Sort Method: quicksort  Memory: 25kB
+               ->  Parallel Seq Scan on seat_status_history  (cost=0.00..4927.88 rows=3189 width=24) (actual time=0.039..5.928 rows=2800 loops=2)
+                     Filter: (performance_id = 1)
+                     Rows Removed by Filter: 164540
+                     Buffers: shared hit=2467
+ Planning:
+   Buffers: shared hit=18
+ Planning Time: 0.088 ms
+ Execution Time: 19.748 ms
+(19 rows)
+
+==================================================
+P2 - Physical seat history across performances
+==================================================
+                                                               QUERY PLAN                                                                
+-----------------------------------------------------------------------------------------------------------------------------------------
+ Gather Merge  (cost=5930.31..5939.16 rows=77 width=28) (actual time=18.366..21.169 rows=250 loops=1)
+   Workers Planned: 1
+   Workers Launched: 1
+   Buffers: shared hit=2503
+   ->  Sort  (cost=4930.30..4930.49 rows=77 width=28) (actual time=7.125..7.129 rows=125 loops=2)
+         Sort Key: changed_at DESC
+         Sort Method: quicksort  Memory: 36kB
+         Buffers: shared hit=2503
+         Worker 0:  Sort Method: quicksort  Memory: 25kB
+         ->  Parallel Seq Scan on seat_status_history  (cost=0.00..4927.88 rows=77 width=28) (actual time=0.007..7.085 rows=125 loops=2)
+               Filter: (seat_id = 217)
+               Rows Removed by Filter: 167215
+               Buffers: shared hit=2467
+ Planning:
+   Buffers: shared hit=4
+ Planning Time: 0.078 ms
+ Execution Time: 21.189 ms
+(17 rows)
+
+==================================================
+P3 - Recent blocked seats for a performance
+==================================================
+                                                                    QUERY PLAN                                                                    
+--------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=6467.41..6473.16 rows=50 width=20) (actual time=158.021..163.844 rows=50 loops=1)
+   Buffers: shared hit=2503
+   ->  Gather Merge  (cost=6467.41..6631.28 rows=1425 width=20) (actual time=158.018..163.830 rows=50 loops=1)
+         Workers Planned: 1
+         Workers Launched: 1
+         Buffers: shared hit=2503
+         ->  Sort  (cost=5467.40..5470.96 rows=1425 width=20) (actual time=7.268..7.274 rows=25 loops=2)
+               Sort Key: changed_at DESC
+               Sort Method: top-N heapsort  Memory: 28kB
+               Buffers: shared hit=2503
+               Worker 0:  Sort Method: quicksort  Memory: 25kB
+               ->  Parallel Seq Scan on seat_status_history  (cost=0.00..5420.06 rows=1425 width=20) (actual time=0.652..7.086 rows=1326 loops=2)
+                     Filter: ((performance_id = 1) AND (new_status = 'BLOCKED'::seat_state))
+                     Rows Removed by Filter: 166014
+                     Buffers: shared hit=2467
+ Planning:
+   Buffers: shared hit=3
+ Planning Time: 0.067 ms
+ Execution Time: 163.875 ms
+(19 rows)
+
+==================================================
+P4 - History changes on a selected calendar day
+==================================================
+                                                                     QUERY PLAN                                                                     
+----------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize GroupAggregate  (cost=6468.99..6492.87 rows=120 width=12) (actual time=48.423..51.340 rows=1 loops=1)
+   Group Key: performance_id
+   Buffers: shared hit=2503
+   ->  Gather Merge  (cost=6468.99..6491.07 rows=120 width=12) (actual time=48.420..51.338 rows=1 loops=1)
+         Workers Planned: 1
+         Workers Launched: 1
+         Buffers: shared hit=2503
+         ->  Partial GroupAggregate  (cost=5468.98..5477.56 rows=120 width=12) (actual time=24.807..24.807 rows=0 loops=2)
+               Group Key: performance_id
+               Buffers: shared hit=2503
+               ->  Sort  (cost=5468.98..5471.44 rows=984 width=4) (actual time=24.803..24.804 rows=3 loops=2)
+                     Sort Key: performance_id
+                     Sort Method: quicksort  Memory: 25kB
+                     Buffers: shared hit=2503
+                     Worker 0:  Sort Method: quicksort  Memory: 25kB
+                     ->  Parallel Seq Scan on seat_status_history  (cost=0.00..5420.06 rows=984 width=4) (actual time=4.375..24.745 rows=3 loops=2)
+                           Filter: ((changed_at)::date = '2026-01-07'::date)
+                           Rows Removed by Filter: 167337
+                           Buffers: shared hit=2467
+ Planning Time: 0.265 ms
+ Execution Time: 51.394 ms
+(21 rows)
+
+==================================================
+P5 - Full history aggregation and unused index case
+==================================================
+                                                                        QUERY PLAN                                                                         
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize GroupAggregate  (cost=6420.15..6420.67 rows=4 width=12) (actual time=29.516..32.741 rows=4 loops=1)
+   Group Key: new_status
+   Buffers: shared hit=2475
+   ->  Gather Merge  (cost=6420.15..6420.61 rows=4 width=12) (actual time=29.513..32.737 rows=6 loops=1)
+         Workers Planned: 1
+         Workers Launched: 1
+         Buffers: shared hit=2475
+         ->  Sort  (cost=5420.14..5420.15 rows=4 width=12) (actual time=20.008..20.009 rows=3 loops=2)
+               Sort Key: new_status
+               Sort Method: quicksort  Memory: 25kB
+               Buffers: shared hit=2475
+               Worker 0:  Sort Method: quicksort  Memory: 25kB
+               ->  Partial HashAggregate  (cost=5420.06..5420.10 rows=4 width=12) (actual time=19.998..19.999 rows=3 loops=2)
+                     Group Key: new_status
+                     Batches: 1  Memory Usage: 24kB
+                     Buffers: shared hit=2467
+                     Worker 0:  Batches: 1  Memory Usage: 24kB
+                     ->  Parallel Seq Scan on seat_status_history  (cost=0.00..4435.71 rows=196871 width=4) (actual time=0.005..6.330 rows=167340 loops=2)
+                           Buffers: shared hit=2467
+ Planning Time: 0.059 ms
+ Execution Time: 32.765 ms
+(21 rows)
+
+SUCCESS: Performance queries completed.

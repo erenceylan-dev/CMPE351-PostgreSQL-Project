@@ -1,0 +1,17 @@
+Timing is on.
+Time: 1,535 ms
+BEGIN
+Time: 0,218 ms
+Time: 2,147 ms
+Session A read 10
+ pg_sleep 
+----------
+ 
+(1 row)
+
+Time: 5009,865 ms (00:05,010)
+UPDATE 1
+Time: 1,580 ms
+RESULT_SQLSTATE 00000
+COMMIT
+Time: 2,203 ms

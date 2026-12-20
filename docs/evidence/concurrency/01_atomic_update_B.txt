@@ -1,0 +1,15 @@
+Timing is on.
+Time: 1,445 ms
+BEGIN
+Time: 0,247 ms
+ seats_remaining 
+-----------------
+               8
+(1 row)
+
+UPDATE 1
+Time: 3968,224 ms (00:03,968)
+RESULT_SQLSTATE 00000
+UPDATED_ROWS 1
+COMMIT
+Time: 3,441 ms

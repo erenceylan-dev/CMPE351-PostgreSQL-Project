@@ -1,0 +1,6 @@
+psql:concurrency/03_deadlock_B.sql:28: ERROR:  40P01: deadlock detected
+DETAIL:  Process 26868 waits for ShareLock on transaction 1064; blocked by process 5396.
+Process 5396 waits for ShareLock on transaction 1065; blocked by process 26868.
+HINT:  See server log for query details.
+CONTEXT:  while locking tuple (11,126) in relation "seat_status"
+LOCATION:  DeadLockReport, deadlock.c:1135

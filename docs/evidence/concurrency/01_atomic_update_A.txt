@@ -1,0 +1,21 @@
+Timing is on.
+Time: 1,356 ms
+BEGIN
+Time: 0,163 ms
+ seats_remaining 
+-----------------
+               9
+(1 row)
+
+UPDATE 1
+Time: 4,700 ms
+RESULT_SQLSTATE 00000
+UPDATED_ROWS 1
+ pg_sleep 
+----------
+ 
+(1 row)
+
+Time: 5013,727 ms (00:05,014)
+COMMIT
+Time: 2,775 ms

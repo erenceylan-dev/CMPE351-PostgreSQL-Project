@@ -1,0 +1,25 @@
+Timing is on.
+Time: 2,646 ms
+BEGIN
+Time: 0,436 ms
+ seat_id 
+---------
+       1
+(1 row)
+
+Time: 4,696 ms
+ seat_id 
+---------
+       2
+(1 row)
+
+Time: 0,225 ms
+RESULT_SQLSTATE 00000
+ pg_sleep 
+----------
+ 
+(1 row)
+
+Time: 3007,648 ms (00:03,008)
+COMMIT
+Time: 2,951 ms

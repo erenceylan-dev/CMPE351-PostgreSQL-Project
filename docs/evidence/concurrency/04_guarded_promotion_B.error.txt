@@ -1,0 +1,6 @@
+psql:concurrency/04_guarded_promotion_B.sql:35: ERROR:  23514: Promotion -200 has no remaining redemption quota
+CONTEXT:  PL/pgSQL function enforce_promo_redemption() line 54 at RAISE
+CONSTRAINT NAME:  promo_redemption_limit
+LOCATION:  exec_stmt_raise, pl_exec.c:3927
+psql:concurrency/04_guarded_promotion_B.sql:39: ERROR:  25P02: current transaction is aborted, commands ignored until end of transaction block
+LOCATION:  exec_simple_query, postgres.c:1145

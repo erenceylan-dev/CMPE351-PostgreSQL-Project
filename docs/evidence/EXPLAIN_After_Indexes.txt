@@ -1,0 +1,109 @@
+SET
+ANALYZE
+==================================================
+P1 - Running seat availability history
+==================================================
+                                                                       QUERY PLAN                                                                        
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+ WindowAgg  (cost=3065.52..3225.63 rows=5823 width=24) (actual time=1.589..2.917 rows=5599 loops=1)
+   Buffers: shared hit=75 read=30
+   ->  Sort  (cost=3065.50..3080.05 rows=5823 width=24) (actual time=1.583..1.700 rows=5599 loops=1)
+         Sort Key: changed_at, history_id
+         Sort Method: quicksort  Memory: 411kB
+         Buffers: shared hit=75 read=30
+         ->  Bitmap Heap Scan on seat_status_history  (cost=161.55..2701.34 rows=5823 width=24) (actual time=0.251..0.666 rows=5599 loops=1)
+               Recheck Cond: (performance_id = 1)
+               Heap Blocks: exact=75
+               Buffers: shared hit=75 read=30
+               ->  Bitmap Index Scan on idx_history_performance_time  (cost=0.00..160.10 rows=5823 width=0) (actual time=0.240..0.240 rows=5599 loops=1)
+                     Index Cond: (performance_id = 1)
+                     Buffers: shared read=30
+ Planning:
+   Buffers: shared hit=9
+ Planning Time: 0.097 ms
+ Execution Time: 3.077 ms
+(17 rows)
+
+==================================================
+P2 - Physical seat history across performances
+==================================================
+                                                              QUERY PLAN                                                              
+--------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=1061.10..1062.07 rows=390 width=28) (actual time=0.204..0.209 rows=250 loops=1)
+   Sort Key: changed_at DESC
+   Sort Method: quicksort  Memory: 36kB
+   Buffers: shared hit=230 read=3
+   ->  Bitmap Heap Scan on seat_status_history  (cost=7.45..1044.31 rows=390 width=28) (actual time=0.070..0.180 rows=250 loops=1)
+         Recheck Cond: (seat_id = 217)
+         Heap Blocks: exact=230
+         Buffers: shared hit=230 read=3
+         ->  Bitmap Index Scan on idx_history_seat_id  (cost=0.00..7.35 rows=390 width=0) (actual time=0.053..0.053 rows=250 loops=1)
+               Index Cond: (seat_id = 217)
+               Buffers: shared read=3
+ Planning:
+   Buffers: shared hit=4
+ Planning Time: 0.051 ms
+ Execution Time: 0.220 ms
+(15 rows)
+
+==================================================
+P3 - Recent blocked seats for a performance
+==================================================
+                                                                      QUERY PLAN                                                                       
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.29..131.37 rows=50 width=20) (actual time=0.026..0.032 rows=50 loops=1)
+   Buffers: shared hit=3 read=2
+   ->  Index Scan using idx_history_blocked on seat_status_history  (cost=0.29..6902.58 rows=2633 width=20) (actual time=0.025..0.030 rows=50 loops=1)
+         Index Cond: (performance_id = 1)
+         Buffers: shared hit=3 read=2
+ Planning:
+   Buffers: shared hit=3
+ Planning Time: 0.048 ms
+ Execution Time: 0.038 ms
+(9 rows)
+
+==================================================
+P4 - History changes on a selected calendar day
+==================================================
+                                                                      QUERY PLAN                                                                      
+------------------------------------------------------------------------------------------------------------------------------------------------------
+ HashAggregate  (cost=17.87..18.05 rows=18 width=12) (actual time=0.030..0.030 rows=1 loops=1)
+   Group Key: performance_id
+   Batches: 1  Memory Usage: 24kB
+   Buffers: shared hit=2 read=3
+   ->  Index Scan using idx_history_calendar_day on seat_status_history  (cost=0.42..17.78 rows=19 width=4) (actual time=0.024..0.026 rows=6 loops=1)
+         Index Cond: ((changed_at)::date = '2026-01-07'::date)
+         Buffers: shared hit=2 read=3
+ Planning Time: 0.046 ms
+ Execution Time: 0.040 ms
+(9 rows)
+
+==================================================
+P5 - Full history aggregation and unused index case
+==================================================
+                                                                        QUERY PLAN                                                                         
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize GroupAggregate  (cost=6420.15..6420.67 rows=4 width=12) (actual time=26.729..30.164 rows=4 loops=1)
+   Group Key: new_status
+   Buffers: shared hit=2475
+   ->  Gather Merge  (cost=6420.15..6420.61 rows=4 width=12) (actual time=26.726..30.159 rows=6 loops=1)
+         Workers Planned: 1
+         Workers Launched: 1
+         Buffers: shared hit=2475
+         ->  Sort  (cost=5420.14..5420.15 rows=4 width=12) (actual time=18.916..18.917 rows=3 loops=2)
+               Sort Key: new_status
+               Sort Method: quicksort  Memory: 25kB
+               Buffers: shared hit=2475
+               Worker 0:  Sort Method: quicksort  Memory: 25kB
+               ->  Partial HashAggregate  (cost=5420.06..5420.10 rows=4 width=12) (actual time=18.902..18.903 rows=3 loops=2)
+                     Group Key: new_status
+                     Batches: 1  Memory Usage: 24kB
+                     Buffers: shared hit=2467
+                     Worker 0:  Batches: 1  Memory Usage: 24kB
+                     ->  Parallel Seq Scan on seat_status_history  (cost=0.00..4435.71 rows=196871 width=4) (actual time=0.005..5.964 rows=167340 loops=2)
+                           Buffers: shared hit=2467
+ Planning Time: 0.035 ms
+ Execution Time: 30.184 ms
+(21 rows)
+
+SUCCESS: Performance queries completed.

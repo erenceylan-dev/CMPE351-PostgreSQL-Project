@@ -1,0 +1,2 @@
+psql:concurrency/02_repeatable_read_B.sql:23: ERROR:  40001: could not serialize access due to concurrent update
+LOCATION:  ExecUpdate, nodeModifyTable.c:2425
