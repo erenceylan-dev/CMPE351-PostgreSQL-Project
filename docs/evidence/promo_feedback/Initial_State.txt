@@ -1,0 +1,20 @@
+BEGIN
+DO
+CREATE SCHEMA
+SELECT 2
+DO
+INSERT 0 1
+DO
+psql:concurrency/05_promo_feedback_setup.sql:82: NOTICE:  PASS: Initial quota is one; no test bookings exist
+ slot | performance_id | seat_id | initial_history_count 
+------+----------------+---------+-----------------------
+    1 |              1 |       1 |                     4
+    2 |              2 |      19 |                     1
+(2 rows)
+
+ initial_redemptions | remaining_uses 
+---------------------+----------------
+                   0 |              1
+(1 row)
+
+COMMIT

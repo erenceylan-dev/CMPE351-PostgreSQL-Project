@@ -1,0 +1,30 @@
+Timing is on.
+SET
+Time: 0,163 ms
+BEGIN
+Time: 0,080 ms
+Time: 1,153 ms
+INSERT 0 1
+Time: 4,293 ms
+CALL
+Time: 15,946 ms
+ booking_lines_created 
+-----------------------
+                     1
+(1 row)
+
+Time: 0,262 ms
+Time: 1,981 ms
+OBSERVED_REMAINING 1
+INSERT 0 1
+Time: 1,791 ms
+RESULT_SQLSTATE 00000
+ pg_sleep 
+----------
+ 
+(1 row)
+
+Time: 20004,363 ms (00:20,004)
+COMMIT
+Time: 4,206 ms
+COMMIT_SQLSTATE 00000

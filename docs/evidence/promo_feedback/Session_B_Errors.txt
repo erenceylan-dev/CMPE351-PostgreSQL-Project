@@ -1,0 +1,4 @@
+psql:concurrency/05_promo_feedback_B.sql:52: ERROR:  23514: Promotion -900 has no remaining redemption quota
+CONTEXT:  PL/pgSQL function enforce_promo_redemption() line 54 at RAISE
+CONSTRAINT NAME:  promo_redemption_limit
+LOCATION:  exec_stmt_raise, pl_exec.c:3927

@@ -208,3 +208,76 @@ Lost update, deadlock and write skew were reproduced
 and appropriate mitigation strategies were demonstrated.
 
 Both M1 and M2 submission tags remain unchanged.
+
+## Lecturer Feedback - Issue #19
+
+### Concurrent Last-Redemption Atomicity Test
+
+Executed: 22 December 2026.
+
+Two independent READ COMMITTED transactions attempted
+to consume the final available use of the same promotion.
+
+Unlike the earlier experiment, each transaction created
+its own booking and held a seat inside the transaction
+before attempting the promotion redemption.
+
+Both sessions observed one remaining promotion use.
+
+| Session A | Session B |
+|---|---|
+| Creates booking and holds seat | Creates booking and holds a different seat |
+| Observes one remaining use | Observes one remaining use |
+| Inserts redemption | Waits for Session A's promotion lock |
+| Commits successfully | Receives SQLSTATE 23514 |
+| Booking persists | Transaction rolls back completely |
+
+Actual lock contention was confirmed using
+pg_stat_activity and pg_blocking_pids().
+
+Session B waited approximately 19.71 seconds.
+
+### Actual Results
+
+| Verification | Actual |
+|---|---:|
+| Initial promotion redemptions | 0 |
+| Final promotion redemptions | 1 |
+| Remaining promotion quota | 0 |
+| Accepted bookings | 1 |
+| Rejected bookings persisted | 0 |
+| Rejected booking lines persisted | 0 |
+| Rejected seat statuses persisted | 0 |
+| Rejected history records persisted | 0 |
+
+The rejected seat remained available and its history
+remained unchanged. Available-seat counters remained
+consistent.
+
+The rejected transaction received SQLSTATE 23514
+from constraint promo_redemption_limit.
+
+All verification assertions passed.
+
+### Reproduction Scripts
+
+- concurrency/05_promo_feedback_setup.sql
+- concurrency/05_promo_feedback_A.sql
+- concurrency/05_promo_feedback_B.sql
+- concurrency/05_promo_feedback_verify.sql
+
+### Actual Evidence
+
+- docs/evidence/promo_feedback/Initial_State.txt
+- docs/evidence/promo_feedback/Session_A.txt
+- docs/evidence/promo_feedback/Session_B.txt
+- docs/evidence/promo_feedback/Session_B_Errors.txt
+- docs/evidence/promo_feedback/Lock_Evidence.txt
+- docs/evidence/promo_feedback/Final_Verification.txt
+
+The experiment was performed in a dedicated test database
+without disabling the promotion guard.
+
+This additional experiment addresses lecturer feedback
+by demonstrating concurrent quota enforcement and complete
+rollback of the rejected reservation.

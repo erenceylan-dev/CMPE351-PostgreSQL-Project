@@ -1,0 +1,5 @@
+  application_name  |  pid  | wait_event_type |  wait_event   | blockers 
+--------------------+-------+-----------------+---------------+----------
+ cmpe351_feedback_A | 34276 | Timeout         | PgSleep       | {}
+ cmpe351_feedback_B | 22200 | Lock            | transactionid | {34276}
+(2 rows)
