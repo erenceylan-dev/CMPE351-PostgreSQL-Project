@@ -98,9 +98,10 @@ BEGIN
     IF NOT FOUND THEN RAISE EXCEPTION 'FAIL: No splittable payment'; END IF;
     SELECT * INTO ref FROM refund WHERE booking_id=x.booking_id AND amount>=2 ORDER BY refund_id LIMIT 1;
     IF NOT FOUND THEN RAISE EXCEPTION 'FAIL: No splittable refund'; END IF;
+    UPDATE refund SET amount=amount-1 WHERE refund_id=ref.refund_id;
     UPDATE payment SET amount=amount-1 WHERE payment_id=pay.payment_id;
     INSERT INTO payment(payment_id,booking_id,amount,payment_method,paid_at) VALUES(-900001,x.booking_id,1,pay.payment_method,pay.paid_at);
-    UPDATE refund SET amount=amount-1 WHERE refund_id=ref.refund_id;
+
     INSERT INTO refund(refund_id,booking_id,amount,refunded_at,reason) VALUES(-900001,x.booking_id,1,ref.refunded_at,ref.reason);
     IF NOT EXISTS (SELECT 1 FROM v_booking_balance v WHERE v.booking_id=x.booking_id AND v.paid=old_balance.paid
           AND v.refunded=old_balance.refunded AND v.outstanding=old_balance.outstanding) THEN

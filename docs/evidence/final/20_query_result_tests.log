@@ -1,0 +1,37 @@
+BEGIN
+SET
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+psql:C:/Users/offic/AppData/Local/Temp/ladin_final_query_tests.sql:846: NOTICE:  PASS: Q01 exact event keys and independently calculated sales
+psql:C:/Users/offic/AppData/Local/Temp/ladin_final_query_tests.sql:846: NOTICE:  PASS: Q02 exact almost-sold-out query keys (remaining capacity filter)
+psql:C:/Users/offic/AppData/Local/Temp/ladin_final_query_tests.sql:846: NOTICE:  PASS: Q03A and Q03B match independent customer key set
+psql:C:/Users/offic/AppData/Local/Temp/ladin_final_query_tests.sql:846: NOTICE:  PASS: Q04 exact monthly results match independently verified view
+psql:C:/Users/offic/AppData/Local/Temp/ladin_final_query_tests.sql:846: NOTICE:  PASS: Q08/Q09/Q14 baseline empty (controlled Q09/Q14 tests run separately)
+psql:C:/Users/offic/AppData/Local/Temp/ladin_final_query_tests.sql:846: NOTICE:  PASS: Q10 minimum/premiere prices, including nonzero difference
+psql:C:/Users/offic/AppData/Local/Temp/ladin_final_query_tests.sql:846: NOTICE:  PASS: Q15A and Q15B exact city sets
+psql:C:/Users/offic/AppData/Local/Temp/ladin_final_query_tests.sql:846: NOTICE:  PASS: Q16 independent grand total and rollup levels
+psql:C:/Users/offic/AppData/Local/Temp/ladin_final_query_tests.sql:846: NOTICE:  PASS: Q19 exact history keys, bounds and final availability
+psql:C:/Users/offic/AppData/Local/Temp/ladin_final_query_tests.sql:846: NOTICE:  PASS: Q20 exact ticket keys, late minutes and customer counts
+DO
+SUCCESS: Targeted query content checks passed.
+ROLLBACK

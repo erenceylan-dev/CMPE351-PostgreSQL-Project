@@ -1,0 +1,98 @@
+BEGIN
+SET
+SET
+ commission_rate | contract_fee 
+-----------------+--------------
+            9.00 |      5750.00
+(1 row)
+
+psql:sql/21_security_tests.sql:16: NOTICE:  PASS: ticket_admin allowed operation
+psql:sql/21_security_tests.sql:16: NOTICE:  PASS: ticket_admin forbidden operation 1 rejected (42501)
+DO
+RESET
+SET
+ booking_id 
+------------
+(0 rows)
+
+psql:sql/21_security_tests.sql:47: NOTICE:  PASS: box_office_clerk allowed operation
+psql:sql/21_security_tests.sql:47: NOTICE:  PASS: box_office_clerk forbidden operation 1 rejected (42501)
+psql:sql/21_security_tests.sql:47: NOTICE:  PASS: box_office_clerk forbidden operation 2 rejected (42501)
+psql:sql/21_security_tests.sql:47: NOTICE:  PASS: box_office_clerk forbidden operation 3 rejected (42501)
+psql:sql/21_security_tests.sql:47: NOTICE:  PASS: box_office_clerk forbidden operation 4 rejected (42501)
+DO
+RESET
+SET
+ booking_id | line_no | performance_id | seat_id | status 
+------------+---------+----------------+---------+--------
+(0 rows)
+
+psql:sql/21_security_tests.sql:78: NOTICE:  PASS: door_staff allowed operation
+psql:sql/21_security_tests.sql:78: NOTICE:  PASS: door_staff forbidden operation 1 rejected (42501)
+psql:sql/21_security_tests.sql:78: NOTICE:  PASS: door_staff forbidden operation 2 rejected (42501)
+psql:sql/21_security_tests.sql:78: NOTICE:  PASS: door_staff forbidden operation 3 rejected (42501)
+psql:sql/21_security_tests.sql:78: NOTICE:  PASS: door_staff forbidden operation 4 rejected (42501)
+DO
+RESET
+SET
+UPDATE 1
+psql:sql/21_security_tests.sql:109: NOTICE:  PASS: event_planner allowed operation
+psql:sql/21_security_tests.sql:109: NOTICE:  PASS: event_planner forbidden operation 1 rejected (42501)
+psql:sql/21_security_tests.sql:109: NOTICE:  PASS: event_planner forbidden operation 2 rejected (42501)
+psql:sql/21_security_tests.sql:109: NOTICE:  PASS: event_planner forbidden operation 3 rejected (42501)
+DO
+psql:sql/21_security_tests.sql:109: NOTICE:  PASS: event_planner forbidden operation 4 rejected (42501)
+RESET
+SET
+UPDATE 1
+psql:sql/21_security_tests.sql:122: NOTICE:  PASS: finance_officer allowed operation
+psql:sql/21_security_tests.sql:122: NOTICE:  PASS: finance_officer forbidden operation 1 rejected (42501)
+DO
+RESET
+SET
+INSERT 0 1
+psql:sql/21_security_tests.sql:153: NOTICE:  PASS: marketing_officer allowed operation
+psql:sql/21_security_tests.sql:153: NOTICE:  PASS: marketing_officer forbidden operation 1 rejected (42501)
+psql:sql/21_security_tests.sql:153: NOTICE:  PASS: marketing_officer forbidden operation 2 rejected (42501)
+psql:sql/21_security_tests.sql:153: NOTICE:  PASS: marketing_officer forbidden operation 3 rejected (42501)
+psql:sql/21_security_tests.sql:153: NOTICE:  PASS: marketing_officer forbidden operation 4 rejected (42501)
+DO
+RESET
+SET
+ audit_id | table_name | record_key |                        old_values                         |                        new_values                         | changed_by |         changed_at         
+----------+------------+------------+-----------------------------------------------------------+-----------------------------------------------------------+------------+----------------------------
+        7 | price_list | 1:1        | {"price": 1110.00, "category_id": 1, "performance_id": 1} | {"price": 1111.00, "category_id": 1, "performance_id": 1} | postgres   | 2026-12-22 22:33:55.619809
+(1 row)
+
+psql:sql/21_security_tests.sql:186: NOTICE:  PASS: auditor allowed operation
+psql:sql/21_security_tests.sql:186: NOTICE:  PASS: auditor forbidden operation 1 rejected (42501)
+psql:sql/21_security_tests.sql:186: NOTICE:  PASS: auditor forbidden operation 2 rejected (42501)
+psql:sql/21_security_tests.sql:186: NOTICE:  PASS: auditor forbidden operation 3 rejected (42501)
+psql:sql/21_security_tests.sql:186: NOTICE:  PASS: auditor forbidden operation 4 rejected (42501)
+psql:sql/21_security_tests.sql:186: NOTICE:  PASS: Organizer audit values redacted
+DO
+RESET
+SET
+CALL
+CALL
+CALL
+RESET
+ set_config 
+------------
+ 961
+(1 row)
+
+psql:sql/21_security_tests.sql:216: NOTICE:  PASS: Demo clerk opens, holds and confirms through controlled procedures
+DO
+SET
+ set_config  
+-------------
+ -2147483648
+(1 row)
+
+CALL
+RESET
+psql:sql/21_security_tests.sql:229: NOTICE:  PASS: Door check-in uses login mapping, ignores spoofed staff GUC
+DO
+ROLLBACK
+SUCCESS: All final security tests passed.

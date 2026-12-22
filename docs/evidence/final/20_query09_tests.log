@@ -1,0 +1,16 @@
+BEGIN
+SET
+CREATE VIEW
+SELECT 1
+psql:sql/20_query09_tests.sql:77: NOTICE:  PASS: Q09 excludes performances without numerical shortages
+DO
+DELETE 2
+psql:sql/20_query09_tests.sql:105: NOTICE:  PASS: Q09 detects a performance with an usher shortage
+DO
+ performance_id | sold_sections | assigned_sections 
+----------------+---------------+-------------------
+             47 |             1 |                 0
+(1 row)
+
+ROLLBACK
+SUCCESS: Q09 positive and negative tests passed.

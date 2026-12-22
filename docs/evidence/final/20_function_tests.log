@@ -1,0 +1,34 @@
+BEGIN
+SET
+SELECT 28800
+SELECT 28800
+psql:sql/20_function_tests.sql:79: NOTICE:  PASS: All seat maps match expected results (28800 records)
+psql:sql/20_function_tests.sql:79: NOTICE:  PASS: Every seat map matches hall capacity
+DO
+psql:sql/20_function_tests.sql:99: NOTICE:  PASS: All 960 booking totals match stored totals
+DO
+DO
+psql:sql/20_function_tests.sql:125: NOTICE:  PASS: Remaining usage verified for all 10 promo codes
+psql:sql/20_function_tests.sql:422: NOTICE:  PASS: Empty booking total is 0.00
+psql:sql/20_function_tests.sql:422: NOTICE:  PASS: Booking without promotion total is 384.00 TRY
+psql:sql/20_function_tests.sql:422: NOTICE:  PASS: Unused promo has one redemption remaining
+psql:sql/20_function_tests.sql:422: NOTICE:  PASS: Discounted booking total is 348.00 TRY
+psql:sql/20_function_tests.sql:422: NOTICE:  PASS: Exhausted promo has zero uses remaining
+psql:sql/20_function_tests.sql:422: NOTICE:  Remaining promo uses before second transaction: 0
+psql:sql/20_function_tests.sql:422: NOTICE:  PASS: Second promotion redemption rejected
+psql:sql/20_function_tests.sql:422: NOTICE:  SQLSTATE: 23514, constraint: promo_redemption_limit
+psql:sql/20_function_tests.sql:422: NOTICE:  PASS: Failed transaction left no partial records
+psql:sql/20_function_tests.sql:422: NOTICE:  PASS: Original successful redemption preserved
+psql:sql/20_function_tests.sql:422: NOTICE:  PASS: Second transaction rejected; remaining promo uses = 0
+psql:sql/20_function_tests.sql:422: NOTICE:  PASS: Price list changes do not affect booked ticket prices
+psql:sql/20_function_tests.sql:422: NOTICE:  PASS: Seat map reflects current prices
+DO
+psql:sql/20_function_tests.sql:467: NOTICE:  PASS: seat_map rejects invalid ID (<NULL>)
+psql:sql/20_function_tests.sql:467: NOTICE:  PASS: booking_total rejects invalid ID (<NULL>)
+psql:sql/20_function_tests.sql:467: NOTICE:  PASS: promo_uses_left rejects invalid ID (<NULL>)
+psql:sql/20_function_tests.sql:467: NOTICE:  PASS: seat_map rejects invalid ID (-2147483648)
+psql:sql/20_function_tests.sql:467: NOTICE:  PASS: booking_total rejects invalid ID (-2147483648)
+psql:sql/20_function_tests.sql:467: NOTICE:  PASS: promo_uses_left rejects invalid ID (-2147483648)
+DO
+ROLLBACK
+SUCCESS: All required SQL function tests passed.

@@ -1,0 +1,17 @@
+BEGIN
+SET
+psql:sql/20_view_tests.sql:86: NOTICE:  PASS: All five required views exist
+psql:sql/20_view_tests.sql:86: NOTICE:  PASS: Seat availability exact keys, counts and 90 percent boundary
+psql:sql/20_view_tests.sql:86: NOTICE:  PASS: Open booking exact keys and time/status filters
+psql:sql/20_view_tests.sql:86: NOTICE:  PASS: Monthly sales keys and independently computed values
+psql:sql/20_view_tests.sql:86: NOTICE:  PASS: Booking balance exact keys and independent ledger totals
+psql:sql/20_view_tests.sql:86: NOTICE:  PASS: Organizer directory exact values and both confidential columns absent
+DO
+psql:sql/20_view_tests.sql:112: NOTICE:  PASS: Two payments and two refunds do not multiply balance (booking 871)
+DO
+psql:sql/20_view_tests.sql:150: NOTICE:  PASS: Valid update reaches base booking (key 931)
+psql:sql/20_view_tests.sql:150: NOTICE:  PASS: WITH CHECK OPTION rejects filter violation (SQLSTATE 44000)
+psql:sql/20_view_tests.sql:150: NOTICE:  PASS: Started performance excludes the same booking key
+DO
+ROLLBACK
+SUCCESS: All view checks passed; changes rolled back.

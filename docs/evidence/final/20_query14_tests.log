@@ -1,0 +1,232 @@
+BEGIN
+SET
+CREATE VIEW
+SELECT 4
+SELECT 2
+psql:sql/20_query14_tests.sql:113: NOTICE:  PASS: Two distinct usher candidates selected
+DO
+Selected test candidates
+ staff_id | hall_id | slot 
+----------+---------+------
+        9 |       1 |    1
+       10 |       1 |    2
+(2 rows)
+
+CREATE TABLE
+CREATE VIEW
+CREATE FUNCTION
+CREATE FUNCTION
+psql:sql/20_query14_tests.sql:219: NOTICE:  PASS: Negative baseline - exact key set verified (0 rows)
+ q14_assert 
+------------
+ 
+(1 row)
+
+ q14_set_winner 
+----------------
+ 
+(1 row)
+
+INSERT 0 1
+psql:sql/20_query14_tests.sql:231: NOTICE:  PASS: Positive case A - exact key set verified (1 rows)
+ q14_assert 
+------------
+ 
+(1 row)
+
+Case A - Expected keys
+ staff_id | hall_id 
+----------+---------
+        9 |       1
+(1 row)
+
+Case A - Actual keys
+ staff_id | hall_id 
+----------+---------
+        9 |       1
+(1 row)
+
+SELECT 1
+ q14_set_winner 
+----------------
+ 
+(1 row)
+
+psql:sql/20_query14_tests.sql:282: NOTICE:  PASS: Same row count but different keys detected
+DO
+Equal-cardinality wrong-key comparison
+ difference | staff_id | hall_id 
+------------+----------+---------
+ MISSING    |        9 |       1
+ UNEXPECTED |       10 |       1
+(2 rows)
+
+psql:sql/20_query14_tests.sql:312: NOTICE:  PASS: Exact-key assertion rejects wrong keys
+DO
+DELETE 1
+INSERT 0 1
+ q14_assert 
+------------
+ 
+(1 row)
+
+Case B - Expected keys
+psql:sql/20_query14_tests.sql:323: NOTICE:  PASS: Positive case B - exact key set verified (1 rows)
+ staff_id | hall_id 
+----------+---------
+       10 |       1
+(1 row)
+
+Case B - Actual keys
+ staff_id | hall_id 
+----------+---------
+       10 |       1
+(1 row)
+
+ q14_set_winner 
+----------------
+ 
+(1 row)
+
+DELETE 1
+psql:sql/20_query14_tests.sql:337: NOTICE:  PASS: Both ushers incomplete - exact key set verified (0 rows)
+ q14_assert 
+------------
+ 
+(1 row)
+
+ q14_set_winner 
+----------------
+ 
+(1 row)
+
+DELETE 0
+INSERT 0 1
+DELETE 6
+UPDATE 4
+CREATE VIEW
+ staff_id | hall_id | assignment_count | covered_sections | required_sections 
+----------+---------+------------------+------------------+-------------------
+       10 |       1 |                4 |                3 |                 4
+(1 row)
+
+psql:sql/20_query14_tests.sql:431: NOTICE:  PASS: Assignment count is sufficient but one required section is missing
+DO
+ section_id 
+------------
+          4
+(1 row)
+
+psql:sql/20_query14_tests.sql:451: NOTICE:  PASS: Partial coverage excluded despite sufficient assignment count - exact key set verified (1 rows)
+ q14_assert 
+------------
+ 
+(1 row)
+
+INSERT 0 1
+DO
+psql:sql/20_query14_tests.sql:506: NOTICE:  PASS: Unfiltered distinct section count (5) reaches required count (4)
+ staff_id | hall_id | assignment_count | covered_sections | required_sections 
+----------+---------+------------------+------------------+-------------------
+       10 |       1 |                4 |                3 |                 4
+(1 row)
+
+ q14_assert 
+------------
+ 
+(1 row)
+
+psql:sql/20_query14_tests.sql:512: NOTICE:  PASS: Other-hall sections cannot replace missing target-hall sections - exact key set verified (1 rows)
+SELECT 4
+DO
+DELETE 14
+INSERT 0 8
+DO
+psql:sql/20_query14_tests.sql:585: NOTICE:  PASS: Both ushers share the same performance identifiers
+DELETE 1
+INSERT 0 2
+psql:sql/20_query14_tests.sql:595: NOTICE:  PASS: Repeated performances - both complete ushers - exact key set verified (2 rows)
+ q14_assert 
+------------
+ 
+(1 row)
+
+Repeated performances - expected keys
+ staff_id | hall_id 
+----------+---------
+        9 |       1
+       10 |       1
+(2 rows)
+
+Repeated performances - actual keys
+ staff_id | hall_id 
+----------+---------
+        9 |       1
+       10 |       1
+(2 rows)
+
+UPDATE 1
+DELETE 1
+ q14_assert 
+------------
+ 
+(1 row)
+
+psql:sql/20_query14_tests.sql:627: NOTICE:  PASS: Repeated performances - incomplete usher excluded - exact key set verified (1 rows)
+SELECT 2
+psql:sql/20_query14_tests.sql:683: NOTICE:  PASS: Same local seat code exists in two distinct sections
+DO
+ seat_id | section_id | row_label | seat_number 
+---------+------------+-----------+-------------
+       1 |          1 | A         |           1
+      61 |          2 | A         |           1
+(2 rows)
+
+CREATE TABLE
+INSERT 0 4
+CREATE VIEW
+CREATE VIEW
+CREATE FUNCTION
+psql:sql/20_query14_tests.sql:776: NOTICE:  PASS: Repeated performance and seat identifiers - exact composite key set verified (4 rows)
+ q14_assert_seat_keys 
+----------------------
+ 
+(1 row)
+
+Expected seat composite keys
+ performance_id | seat_id 
+----------------+---------
+              1 |       1
+              1 |      61
+              2 |       1
+              2 |      61
+(4 rows)
+
+Actual seat composite keys
+ performance_id | seat_id 
+----------------+---------
+              1 |       1
+              1 |      61
+              2 |       1
+              2 |      61
+(4 rows)
+
+UPDATE 1
+Equal-cardinality composite-key differences
+ difference | performance_id | seat_id 
+------------+----------------+---------
+ MISSING    |              3 |       1
+ UNEXPECTED |              1 |       1
+(2 rows)
+
+DO
+psql:sql/20_query14_tests.sql:853: NOTICE:  PASS: Equal row counts but incorrect composite keys rejected
+UPDATE 1
+psql:sql/20_query14_tests.sql:871: NOTICE:  PASS: Restored complete composite key set - exact composite key set verified (4 rows)
+ q14_assert_seat_keys 
+----------------------
+ 
+(1 row)
+
+ROLLBACK
+SUCCESS: All Q14 exact-key and equal-cardinality tests passed.

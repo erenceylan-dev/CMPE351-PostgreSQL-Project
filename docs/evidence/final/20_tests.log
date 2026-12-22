@@ -1,0 +1,39 @@
+BEGIN
+SET
+CREATE VIEW
+CREATE FUNCTION
+CREATE TRIGGER
+psql:sql/20_tests.sql:592: NOTICE:  PASS BR2: Empty booking rejected
+psql:sql/20_tests.sql:592: NOTICE:  PASS: Partial hold failure detected
+psql:sql/20_tests.sql:592: NOTICE:  PASS: hold_seats atomicity
+psql:sql/20_tests.sql:592: NOTICE:  PASS BR1/BR6: Hold and available-seat counter
+psql:sql/20_tests.sql:592: NOTICE:  PASS BR9: Automatic booking total
+psql:sql/20_tests.sql:592: NOTICE:  PASS BR1: Duplicate composite seat key rejected
+psql:sql/20_tests.sql:592: NOTICE:  PASS BR2: Valid booking confirmed
+psql:sql/20_tests.sql:592: NOTICE:  PASS BR3: Invalid booking transition rejected
+psql:sql/20_tests.sql:592: NOTICE:  PASS: Injected partial move failure detected
+psql:sql/20_tests.sql:592: NOTICE:  PASS BR7: move_booking atomicity
+psql:sql/20_tests.sql:592: NOTICE:  PASS BR7: Successful move
+psql:sql/20_tests.sql:592: NOTICE:  PASS BR4: Original prices preserved
+psql:sql/20_tests.sql:592: NOTICE:  PASS BR4: List price update preserves booking total
+psql:sql/20_tests.sql:592: NOTICE:  PASS BR11: Price change audit
+psql:sql/20_tests.sql:592: NOTICE:  PASS BR11: Organizer contract audit
+psql:sql/20_tests.sql:592: NOTICE:  PASS BR3: First check-in updates booking status
+psql:sql/20_tests.sql:592: NOTICE:  PASS BR3: Duplicate check-in rejected
+psql:sql/20_tests.sql:592: NOTICE:  PASS BR9: Overpayment rejected
+psql:sql/20_tests.sql:592: NOTICE:  PASS BR3: Cancellation releases seats
+psql:sql/20_tests.sql:592: NOTICE:  PASS BR8: Excessive refund rejected
+psql:sql/20_tests.sql:592: NOTICE:  PASS BR10: Referenced performance protected
+psql:sql/20_tests.sql:592: NOTICE:  PASS BR6: All available-seat counters consistent
+psql:sql/20_tests.sql:592: NOTICE:  PASS BR6: Latest history and current status agree
+DO
+psql:sql/20_tests.sql:798: NOTICE:  PASS BR2: Expired hold rejected
+psql:sql/20_tests.sql:798: NOTICE:  PASS BR3: Expiration releases held seat
+psql:sql/20_tests.sql:798: NOTICE:  PASS BR4: Historical price update rejected
+psql:sql/20_tests.sql:798: NOTICE:  PASS BR5: Invalid promotion date rejected
+psql:sql/20_tests.sql:798: NOTICE:  PASS BR5: Rejected redemption preserves quota
+psql:sql/20_tests.sql:798: NOTICE:  PASS BR6: Incorrect history rejected
+psql:sql/20_tests.sql:798: NOTICE:  PASS BR10: Unused performance cascade
+DO
+ROLLBACK
+SUCCESS: Procedure, atomicity and business rule tests passed.

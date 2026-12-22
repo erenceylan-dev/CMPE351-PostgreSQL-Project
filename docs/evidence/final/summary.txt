@@ -1,0 +1,15 @@
+PASS: 00_create_db (exit 0)
+PASS: 01_build (exit 0)
+Build seconds: 1.2
+PASS: 20_seed_data_tests (exit 0)
+PASS: 20_function_tests (exit 0)
+PASS: 20_tests (exit 0)
+PASS: 20_query09_tests (exit 0)
+PASS: 20_query14_tests (exit 0)
+PASS: 20_query_result_tests (exit 0)
+PASS: 20_view_tests (exit 0)
+PASS: 21_security_tests (exit 0)
+PASS: 10_queries (exit 0)
+PASS: 99_final_seed_regression (exit 0)
+Database: ladin_final_20261222_223346
+SUCCESS: Final integration tests completed.
