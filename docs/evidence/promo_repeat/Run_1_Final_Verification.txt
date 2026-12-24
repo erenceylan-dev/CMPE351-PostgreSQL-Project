@@ -1,0 +1,22 @@
+ final_redemptions | remaining_uses | accepted_bookings | rejected_bookings | rejected_lines | rejected_seats | rejected_history 
+-------------------+----------------+-------------------+-------------------+----------------+----------------+------------------
+                 1 |              0 |                 1 |                 0 |              0 |              0 |                0
+(1 row)
+
+psql:concurrency/05_promo_feedback_verify.sql:101: NOTICE:  PASS: Promotion usage increased exactly once
+psql:concurrency/05_promo_feedback_verify.sql:101: NOTICE:  PASS: Remaining promotion quota is zero
+psql:concurrency/05_promo_feedback_verify.sql:101: NOTICE:  PASS: Accepted booking persisted
+psql:concurrency/05_promo_feedback_verify.sql:101: NOTICE:  PASS: Rejected booking left no partial records
+psql:concurrency/05_promo_feedback_verify.sql:101: NOTICE:  PASS: Rejected seat and history unchanged
+psql:concurrency/05_promo_feedback_verify.sql:101: NOTICE:  PASS: Available seat counters consistent
+DO
+SUCCESS: Lecturer feedback race and atomic rollback verified.
+CREATE VIEW
+psql:concurrency/05_promo_feedback_verify.sql:155: NOTICE:  PASS: Successful bookings and promotion usage increased together by one
+DO
+ initial_usage | final_usage | usage_increase | successful_bookings | initial_remaining | final_remaining | rejected_bookings 
+---------------+-------------+----------------+---------------------+-------------------+-----------------+-------------------
+             0 |           1 |              1 |                   1 |                 1 |               0 |                 0
+(1 row)
+
+SUCCESS: Joint booking and promotion counter verification passed.

@@ -1,0 +1,4 @@
+PASS: Run 1 - joint booking and promotion verification
+PASS: Run 2 - joint booking and promotion verification
+PASS: Both runs used identical initial usage, quota, booking counts and fixture keys
+SUCCESS: Both repeated promotion concurrency experiments passed.

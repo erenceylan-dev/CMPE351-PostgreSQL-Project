@@ -281,3 +281,42 @@ without disabling the promotion guard.
 This additional experiment addresses lecturer feedback
 by demonstrating concurrent quota enforcement and complete
 rollback of the rejected reservation.
+
+
+## Lecturer Feedback - Reproducible Promotion Verification
+
+Date: 24 December 2026
+
+The concurrent last-promotion experiment was executed twice
+using independently rebuilt PostgreSQL databases.
+
+| Verification | Run 1 | Run 2 |
+|---|---:|---:|
+| Initial usage | 0 | 0 |
+| Initial remaining quota | 1 | 1 |
+| Successful bookings | 1 | 1 |
+| Usage increase | 1 | 1 |
+| Final remaining quota | 0 | 0 |
+| Rejected bookings | 0 | 0 |
+
+Both runs used the identical initial fixture fingerprint:
+
+    0|1|1|0|1:1:4,2:19:1
+
+The final SQL assertion verifies that successful bookings
+and promotion usage increase are both equal to one.
+
+Both tests passed, including actual lock contention,
+SQLSTATE 23514 rejection and complete rollback verification.
+
+### Reproduction
+
+    powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify_promo_repeat.ps1
+
+### Evidence
+
+- docs/evidence/promo_repeat/
+- concurrency/05_promo_feedback_setup.sql
+- concurrency/05_promo_feedback_verify.sql
+
+Result: PASS - Both repeated experiments completed successfully.

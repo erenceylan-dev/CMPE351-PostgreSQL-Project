@@ -101,3 +101,59 @@ END;
 $$;
 
 \echo SUCCESS: Lecturer feedback race and atomic rollback verified.
+
+-- Lecturer feedback: compare successful bookings and usage increase.
+CREATE TEMP VIEW promo_joint_result AS
+SELECT
+    bl.initial_usage,
+
+    (SELECT COUNT(*)
+     FROM ticket.promo_redemption
+     WHERE promo_code_id = -900) AS final_usage,
+
+    (SELECT COUNT(*)
+     FROM ticket.promo_redemption
+     WHERE promo_code_id = -900)
+        - bl.initial_usage AS usage_increase,
+
+    (SELECT COUNT(DISTINCT b.booking_id)
+     FROM ticket.booking b
+     JOIN ticket.promo_redemption r USING (booking_id)
+     WHERE b.booking_id IN (-901, -902)
+       AND r.promo_code_id = -900) AS successful_bookings,
+
+    bl.initial_remaining,
+
+    ticket.promo_uses_left(-900) AS final_remaining,
+
+    (SELECT COUNT(*)
+     FROM ticket.booking
+     WHERE booking_id = -902) AS rejected_bookings
+
+FROM promo_feedback_lab.baseline bl;
+
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM promo_joint_result
+        WHERE initial_usage = 0
+          AND final_usage = 1
+          AND usage_increase = 1
+          AND successful_bookings = usage_increase
+          AND initial_remaining = 1
+          AND final_remaining = 0
+          AND rejected_bookings = 0
+    ) THEN
+        RAISE EXCEPTION
+            'FAIL: Successful bookings and usage increase differ';
+    END IF;
+
+    RAISE NOTICE
+        'PASS: Successful bookings and promotion usage increased together by one';
+END;
+$$;
+
+SELECT * FROM promo_joint_result;
+
+\echo SUCCESS: Joint booking and promotion counter verification passed.

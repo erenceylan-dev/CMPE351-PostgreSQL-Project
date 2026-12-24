@@ -89,4 +89,41 @@ SELECT
 FROM ticket.promo_redemption
 WHERE promo_code_id = -900;
 
+
+-- Lecturer feedback: reproducible initial state.
+CREATE TABLE promo_feedback_lab.baseline AS
+SELECT
+    (SELECT COUNT(*)
+     FROM ticket.promo_redemption
+     WHERE promo_code_id = -900) AS initial_usage,
+
+    ticket.promo_uses_left(-900) AS initial_remaining,
+
+    (SELECT max_redemptions
+     FROM ticket.promo_code
+     WHERE promo_code_id = -900) AS maximum_uses,
+
+    (SELECT COUNT(*)
+     FROM ticket.booking
+     WHERE booking_id IN (-901, -902)) AS initial_bookings;
+
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM promo_feedback_lab.baseline
+        WHERE initial_usage = 0
+          AND initial_remaining = 1
+          AND maximum_uses = 1
+          AND initial_bookings = 0
+    ) THEN
+        RAISE EXCEPTION 'FAIL: Incorrect baseline';
+    END IF;
+
+    RAISE NOTICE 'PASS: Reproducible initial state verified';
+END;
+$$;
+
+SELECT * FROM promo_feedback_lab.baseline;
+
 COMMIT;
