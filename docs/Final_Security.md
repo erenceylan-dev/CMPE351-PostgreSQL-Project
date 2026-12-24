@@ -52,5 +52,4 @@ all seven roles, verifies redaction and performs actual clerk operations
 and door check-in under simulated login identities. Forbidden SQL must report
 42501. Fixtures roll back. The final integration runner saves actual logs.
 
-Status: implementation prepared; execution evidence must be generated on
-PostgreSQL before marking this work complete.
+Status: verified on PostgreSQL 17.12. All 32 security checks passed on 22 December 2026.

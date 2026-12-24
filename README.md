@@ -185,3 +185,49 @@ The script creates uniquely named new local verification databases, runs schema-
 
 Full role enforcement, transactional routines and triggers, additional performance data, index evidence, concurrency experiments, security tests, report and video are Final-stage deliverables. AI assistance was used for SQL/view test design, documentation and build automation; actual execution evidence is produced locally and reviewed by the student.
 <!-- END M2 BUILD GUIDE -->
+
+## Final milestone — implementation and verification
+
+- [Required SQL functions](docs/Final_SQL_Functions.md)
+- [Stored procedures, triggers and business rules](docs/Final_Business_Rules.md)
+- [Index optimization](docs/Final_Performance_Analysis.md)
+- [Concurrency analysis](docs/Final_Concurrency_Analysis.md)
+- [Security and role matrix](docs/Final_Security.md)
+- [Promotion concurrency evidence](docs/evidence/promo_feedback/Final_Verification.txt)
+
+Use a dedicated PostgreSQL 17 development database. The build resets the
+ticket schema, not the entire database. Security installation requires a
+trusted build administrator with role creation privileges. The build does
+not store any demo password. With standard libpq environment variables
+configured, run `bash build.sh <new_database>` after creating the database.
+
+On Windows, run `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify_final.ps1`
+from the repository root. It creates a separate database, prompts once for
+the password and writes actual build/regression/security logs to
+`docs/evidence/final/`. No repository commit, tag or push is performed.
+
+
+## Final Deliverables and Verification
+
+| Deliverable | File |
+|---|---|
+| Final Report | [REPORT.pdf](docs/REPORT.pdf) |
+| ER Diagram | [ER.pdf](docs/ER.pdf) |
+| Editable ER Diagram | [ER.drawio](docs/ER.drawio) |
+| Security Documentation | [Final_Security.md](docs/Final_Security.md) |
+| Integration Test Evidence | [summary.txt](docs/evidence/final/summary.txt) |
+| Demo Plan | [Final_Demo_Plan.md](docs/Final_Demo_Plan.md) |
+
+### Final Verification Results
+
+- PostgreSQL 17.12
+- 25 business tables and one technical login-mapping table
+- 20 required SQL queries and five required views
+- 185 successful checks, including repeated seed validation
+- 32 successful security checks
+- 10 successful concurrency experiments
+- Clean database build: 1.2 seconds
+- Zero failed integration test suites
+
+The conceptual ER diagram is preserved. The technical authentication
+mapping is explained in the final report.
